@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const Account = () => {
   const [email, setEmail] = useState("");
+  const [teamName, setTeamName] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -16,11 +17,25 @@ const Account = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    const loadUserData = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         setEmail(user.email || "");
+        
+        // Fetch team information
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('team_id, teams(name)')
+          .eq('id', user.id)
+          .single();
+        
+        if (profile?.teams) {
+          setTeamName((profile.teams as any).name);
+        }
       }
-    });
+    };
+    
+    loadUserData();
   }, []);
 
   const handlePasswordChange = async (e: React.FormEvent) => {
@@ -95,7 +110,14 @@ const Account = () => {
             <Input value={email} disabled />
           </div>
 
-          <form onSubmit={handlePasswordChange} className="space-y-4">
+          <div className="space-y-2">
+            <Label>Team</Label>
+            <Input value={teamName || "Kein Team zugewiesen"} disabled />
+          </div>
+
+          <div className="pt-4 border-t">
+            <h3 className="text-lg font-semibold mb-4">Passwort ändern</h3>
+            <form onSubmit={handlePasswordChange} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="new-password">Neues Passwort</Label>
               <Input
@@ -116,10 +138,11 @@ const Account = () => {
                 minLength={6}
               />
             </div>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Wird gespeichert..." : "Passwort ändern"}
-            </Button>
-          </form>
+              <Button type="submit" disabled={loading}>
+                {loading ? "Wird gespeichert..." : "Passwort ändern"}
+              </Button>
+            </form>
+          </div>
 
           <div className="pt-6 border-t">
             <Button variant="destructive" onClick={handleSignOut}>
