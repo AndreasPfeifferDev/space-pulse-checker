@@ -1,0 +1,316 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CalendarIcon, Plus } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+
+interface Team {
+  id: string;
+  name: string;
+}
+
+const ManualMetrics = () => {
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [selectedTeamId, setSelectedTeamId] = useState<string>("");
+  const [sprintDate, setSprintDate] = useState<Date>(new Date());
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  // Performance metrics
+  const [tasksCompleted, setTasksCompleted] = useState("");
+  const [storyPoints, setStoryPoints] = useState("");
+  const [codeQuality, setCodeQuality] = useState("");
+  const [bugsFixed, setBugsFixed] = useState("");
+
+  // Activity metrics
+  const [commits, setCommits] = useState("");
+  const [pullRequests, setPullRequests] = useState("");
+  const [codeReviews, setCodeReviews] = useState("");
+  const [deployments, setDeployments] = useState("");
+
+  const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    loadTeams();
+  }, []);
+
+  const loadTeams = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('teams')
+        .select('id, name')
+        .order('name');
+
+      if (error) throw error;
+      setTeams(data || []);
+    } catch (error: any) {
+      toast({
+        title: "Fehler",
+        description: "Teams konnten nicht geladen werden",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!selectedTeamId) {
+      toast({
+        title: "Fehler",
+        description: "Bitte wählen Sie ein Team aus",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+
+      const { error } = await supabase
+        .from('manual_metrics')
+        .insert({
+          team_id: selectedTeamId,
+          sprint_date: format(sprintDate, 'yyyy-MM-dd'),
+          tasks_completed: tasksCompleted ? parseInt(tasksCompleted) : null,
+          story_points_completed: storyPoints ? parseInt(storyPoints) : null,
+          code_quality_score: codeQuality ? parseInt(codeQuality) : null,
+          bugs_fixed: bugsFixed ? parseInt(bugsFixed) : null,
+          commits_count: commits ? parseInt(commits) : null,
+          pull_requests_count: pullRequests ? parseInt(pullRequests) : null,
+          code_reviews_count: codeReviews ? parseInt(codeReviews) : null,
+          deployments_count: deployments ? parseInt(deployments) : null,
+          notes: notes.trim() || null,
+          created_by: user?.id,
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Erfolg",
+        description: "Metriken wurden gespeichert",
+      });
+
+      // Reset form
+      setTasksCompleted("");
+      setStoryPoints("");
+      setCodeQuality("");
+      setBugsFixed("");
+      setCommits("");
+      setPullRequests("");
+      setCodeReviews("");
+      setDeployments("");
+      setNotes("");
+    } catch (error: any) {
+      toast({
+        title: "Fehler",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return <div>Lädt...</div>;
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Manuelle Metriken erfassen</CardTitle>
+        <CardDescription>
+          Erfassen Sie Performance- und Activity-Metriken für ein Team
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Team *</Label>
+              <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Team auswählen" />
+                </SelectTrigger>
+                <SelectContent>
+                  {teams.map((team) => (
+                    <SelectItem key={team.id} value={team.id}>
+                      {team.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Sprint-Datum *</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !sprintDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {sprintDate ? format(sprintDate, "PPP") : <span>Datum wählen</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={sprintDate}
+                    onSelect={(date) => date && setSprintDate(date)}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+
+          <div className="border-t pt-4">
+            <h3 className="text-lg font-semibold mb-4">Performance Metriken</h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="tasks">Abgeschlossene Tasks</Label>
+                <Input
+                  id="tasks"
+                  type="number"
+                  min="0"
+                  value={tasksCompleted}
+                  onChange={(e) => setTasksCompleted(e.target.value)}
+                  placeholder="z.B. 15"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="points">Story Points</Label>
+                <Input
+                  id="points"
+                  type="number"
+                  min="0"
+                  value={storyPoints}
+                  onChange={(e) => setStoryPoints(e.target.value)}
+                  placeholder="z.B. 34"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="quality">Code-Qualität (1-5)</Label>
+                <Input
+                  id="quality"
+                  type="number"
+                  min="1"
+                  max="5"
+                  value={codeQuality}
+                  onChange={(e) => setCodeQuality(e.target.value)}
+                  placeholder="1 (niedrig) bis 5 (hoch)"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="bugs">Behobene Bugs</Label>
+                <Input
+                  id="bugs"
+                  type="number"
+                  min="0"
+                  value={bugsFixed}
+                  onChange={(e) => setBugsFixed(e.target.value)}
+                  placeholder="z.B. 8"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t pt-4">
+            <h3 className="text-lg font-semibold mb-4">Activity Metriken</h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="commits">Anzahl Commits</Label>
+                <Input
+                  id="commits"
+                  type="number"
+                  min="0"
+                  value={commits}
+                  onChange={(e) => setCommits(e.target.value)}
+                  placeholder="z.B. 120"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="prs">Pull Requests</Label>
+                <Input
+                  id="prs"
+                  type="number"
+                  min="0"
+                  value={pullRequests}
+                  onChange={(e) => setPullRequests(e.target.value)}
+                  placeholder="z.B. 25"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="reviews">Code Reviews</Label>
+                <Input
+                  id="reviews"
+                  type="number"
+                  min="0"
+                  value={codeReviews}
+                  onChange={(e) => setCodeReviews(e.target.value)}
+                  placeholder="z.B. 30"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="deploys">Deployments</Label>
+                <Input
+                  id="deploys"
+                  type="number"
+                  min="0"
+                  value={deployments}
+                  onChange={(e) => setDeployments(e.target.value)}
+                  placeholder="z.B. 12"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="notes">Notizen (optional)</Label>
+            <Textarea
+              id="notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Zusätzliche Informationen..."
+              rows={3}
+            />
+          </div>
+
+          <Button type="submit" disabled={submitting} className="w-full">
+            <Plus className="mr-2 h-4 w-4" />
+            {submitting ? "Wird gespeichert..." : "Metriken speichern"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default ManualMetrics;

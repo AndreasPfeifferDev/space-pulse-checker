@@ -12,12 +12,28 @@ interface Stats {
   count: number;
 }
 
+interface PerformanceStats {
+  tasksCompleted: number;
+  storyPoints: number;
+  codeQuality: number;
+  bugsFixed: number;
+}
+
+interface ActivityStats {
+  commits: number;
+  pullRequests: number;
+  codeReviews: number;
+  deployments: number;
+}
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [userStats, setUserStats] = useState<Stats | null>(null);
   const [teamStats, setTeamStats] = useState<Stats | null>(null);
+  const [performanceStats, setPerformanceStats] = useState<PerformanceStats | null>(null);
+  const [activityStats, setActivityStats] = useState<ActivityStats | null>(null);
   const [teamName, setTeamName] = useState<string>("");
 
   useEffect(() => {
@@ -85,6 +101,44 @@ const Dashboard = () => {
           wellbeing: Math.round(avgWell * 10) / 10,
           collaboration: Math.round(avgColl * 10) / 10,
           count: teamResponses.length,
+        });
+      }
+
+      // Get manual metrics for the team
+      const { data: manualMetrics } = await supabase
+        .from('manual_metrics')
+        .select('*')
+        .eq('team_id', profile.team_id);
+
+      if (manualMetrics && manualMetrics.length > 0) {
+        const totals = manualMetrics.reduce(
+          (acc, m) => ({
+            tasks: acc.tasks + (m.tasks_completed || 0),
+            points: acc.points + (m.story_points_completed || 0),
+            quality: acc.quality + (m.code_quality_score || 0),
+            bugs: acc.bugs + (m.bugs_fixed || 0),
+            commits: acc.commits + (m.commits_count || 0),
+            prs: acc.prs + (m.pull_requests_count || 0),
+            reviews: acc.reviews + (m.code_reviews_count || 0),
+            deploys: acc.deploys + (m.deployments_count || 0),
+          }),
+          { tasks: 0, points: 0, quality: 0, bugs: 0, commits: 0, prs: 0, reviews: 0, deploys: 0 }
+        );
+
+        const qualityCount = manualMetrics.filter(m => m.code_quality_score).length;
+
+        setPerformanceStats({
+          tasksCompleted: totals.tasks,
+          storyPoints: totals.points,
+          codeQuality: qualityCount > 0 ? Math.round((totals.quality / qualityCount) * 10) / 10 : 0,
+          bugsFixed: totals.bugs,
+        });
+
+        setActivityStats({
+          commits: totals.commits,
+          pullRequests: totals.prs,
+          codeReviews: totals.reviews,
+          deployments: totals.deploys,
         });
       }
     } catch (error: any) {
@@ -182,6 +236,78 @@ const Dashboard = () => {
             ) : (
               <p className="text-muted-foreground">
                 Noch keine Team-Daten vorhanden
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 mt-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Performance Metriken</CardTitle>
+            <CardDescription>
+              {teamName ? `Gesamt für ${teamName}` : "Team-Gesamt"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {performanceStats ? (
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Tasks abgeschlossen:</span>
+                  <span className="text-2xl font-bold">{performanceStats.tasksCompleted}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Story Points:</span>
+                  <span className="text-2xl font-bold">{performanceStats.storyPoints}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Code-Qualität:</span>
+                  <span className="text-2xl font-bold">{performanceStats.codeQuality}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Bugs behoben:</span>
+                  <span className="text-2xl font-bold">{performanceStats.bugsFixed}</span>
+                </div>
+              </div>
+            ) : (
+              <p className="text-muted-foreground">
+                Noch keine Performance-Metriken vorhanden
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Activity Metriken</CardTitle>
+            <CardDescription>
+              {teamName ? `Gesamt für ${teamName}` : "Team-Gesamt"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {activityStats ? (
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Commits:</span>
+                  <span className="text-2xl font-bold">{activityStats.commits}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Pull Requests:</span>
+                  <span className="text-2xl font-bold">{activityStats.pullRequests}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Code Reviews:</span>
+                  <span className="text-2xl font-bold">{activityStats.codeReviews}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Deployments:</span>
+                  <span className="text-2xl font-bold">{activityStats.deployments}</span>
+                </div>
+              </div>
+            ) : (
+              <p className="text-muted-foreground">
+                Noch keine Activity-Metriken vorhanden
               </p>
             )}
           </CardContent>

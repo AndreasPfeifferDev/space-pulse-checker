@@ -49,6 +49,68 @@ export type Database = {
           },
         ]
       }
+      manual_metrics: {
+        Row: {
+          bugs_fixed: number | null
+          code_quality_score: number | null
+          code_reviews_count: number | null
+          commits_count: number | null
+          created_at: string
+          created_by: string | null
+          deployments_count: number | null
+          id: string
+          notes: string | null
+          pull_requests_count: number | null
+          sprint_date: string
+          story_points_completed: number | null
+          tasks_completed: number | null
+          team_id: string
+          updated_at: string
+        }
+        Insert: {
+          bugs_fixed?: number | null
+          code_quality_score?: number | null
+          code_reviews_count?: number | null
+          commits_count?: number | null
+          created_at?: string
+          created_by?: string | null
+          deployments_count?: number | null
+          id?: string
+          notes?: string | null
+          pull_requests_count?: number | null
+          sprint_date?: string
+          story_points_completed?: number | null
+          tasks_completed?: number | null
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          bugs_fixed?: number | null
+          code_quality_score?: number | null
+          code_reviews_count?: number | null
+          commits_count?: number | null
+          created_at?: string
+          created_by?: string | null
+          deployments_count?: number | null
+          id?: string
+          notes?: string | null
+          pull_requests_count?: number | null
+          sprint_date?: string
+          story_points_completed?: number | null
+          tasks_completed?: number | null
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_metrics_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string

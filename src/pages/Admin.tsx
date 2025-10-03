@@ -5,6 +5,7 @@ import TeamManagement from "@/components/admin/TeamManagement";
 import UserManagement from "@/components/admin/UserManagement";
 import SystemSettings from "@/components/admin/SystemSettings";
 import AnonymousLinks from "@/components/admin/AnonymousLinks";
+import ManualMetrics from "@/components/admin/ManualMetrics";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -19,10 +20,11 @@ const Admin = () => {
       </div>
 
       <Tabs defaultValue="teams" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="teams">Teams</TabsTrigger>
           <TabsTrigger value="users">Benutzer</TabsTrigger>
           <TabsTrigger value="links">Umfrage-Links</TabsTrigger>
+          <TabsTrigger value="metrics">Metriken</TabsTrigger>
           <TabsTrigger value="settings">Einstellungen</TabsTrigger>
         </TabsList>
         
@@ -36,6 +38,10 @@ const Admin = () => {
         
         <TabsContent value="links" className="mt-6">
           <AnonymousLinks />
+        </TabsContent>
+        
+        <TabsContent value="metrics" className="mt-6">
+          <ManualMetrics />
         </TabsContent>
         
         <TabsContent value="settings" className="mt-6">
