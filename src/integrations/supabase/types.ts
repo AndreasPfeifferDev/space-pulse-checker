@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      anonymous_links: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          link_token: string
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          link_token: string
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          link_token?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anonymous_links_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -39,6 +74,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_responses: {
+        Row: {
+          collaboration_quality: number
+          comments: string | null
+          created_at: string
+          id: string
+          link_token: string | null
+          satisfaction_score: number
+          sprint_date: string
+          team_id: string
+          user_id: string | null
+          wellbeing_score: number
+        }
+        Insert: {
+          collaboration_quality: number
+          comments?: string | null
+          created_at?: string
+          id?: string
+          link_token?: string | null
+          satisfaction_score: number
+          sprint_date?: string
+          team_id: string
+          user_id?: string | null
+          wellbeing_score: number
+        }
+        Update: {
+          collaboration_quality?: number
+          comments?: string | null
+          created_at?: string
+          id?: string
+          link_token?: string | null
+          satisfaction_score?: number
+          sprint_date?: string
+          team_id?: string
+          user_id?: string | null
+          wellbeing_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "teams"

@@ -61,19 +61,35 @@ const Index = () => {
           </div>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Willkommen</CardTitle>
-            <CardDescription>
-              SPACE Framework für Developer Productivity Metrics
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              Wählen Sie oben eine Option aus dem Menü, um zu beginnen.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card className="cursor-pointer hover:border-primary transition-colors" onClick={() => navigate("/dashboard")}>
+            <CardHeader>
+              <CardTitle>Dashboard</CardTitle>
+              <CardDescription>
+                Ihre persönlichen und Team-Metriken
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Sehen Sie Ihre Satisfaction- und Well-Being-Werte
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="cursor-pointer hover:border-primary transition-colors" onClick={() => navigate("/survey")}>
+            <CardHeader>
+              <CardTitle>Umfrage ausfüllen</CardTitle>
+              <CardDescription>
+                Teilen Sie Ihre aktuelle Einschätzung
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Helfen Sie mit, die Team-Produktivität zu verbessern
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

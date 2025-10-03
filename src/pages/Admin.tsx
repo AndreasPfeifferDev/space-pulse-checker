@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import TeamManagement from "@/components/admin/TeamManagement";
 import UserManagement from "@/components/admin/UserManagement";
 import SystemSettings from "@/components/admin/SystemSettings";
+import SurveyLinks from "@/components/admin/SurveyLinks";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -18,9 +19,10 @@ const Admin = () => {
       </div>
 
       <Tabs defaultValue="teams" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="teams">Teams</TabsTrigger>
           <TabsTrigger value="users">Benutzer</TabsTrigger>
+          <TabsTrigger value="surveys">Umfragen</TabsTrigger>
           <TabsTrigger value="settings">Einstellungen</TabsTrigger>
         </TabsList>
         
@@ -30,6 +32,10 @@ const Admin = () => {
         
         <TabsContent value="users" className="mt-6">
           <UserManagement />
+        </TabsContent>
+        
+        <TabsContent value="surveys" className="mt-6">
+          <SurveyLinks />
         </TabsContent>
         
         <TabsContent value="settings" className="mt-6">
