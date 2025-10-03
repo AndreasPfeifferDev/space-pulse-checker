@@ -22,16 +22,13 @@ interface UserProfile {
   email: string;
   team_id: string | null;
   teams: { name: string } | null;
+  user_roles: { role: string }[];
 }
 
-interface UserWithRoles extends UserProfile {
-  roles: string[];
-}
-
-export const UserManagement = () => {
-  const [users, setUsers] = useState<UserWithRoles[]>([]);
+const UserManagement = () => {
+  const [users, setUsers] = useState<UserProfile[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -39,185 +36,159 @@ export const UserManagement = () => {
   }, []);
 
   const loadData = async () => {
-    // Load teams
-    const { data: teamsData } = await supabase
-      .from("teams")
-      .select("*")
-      .order("name");
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      const [profilesResult, rolesResult, teamsResult] = await Promise.all([
+        supabase.from('profiles').select('id, email, team_id, teams(name)'),
+        supabase.from('user_roles').select('user_id, role'),
+        supabase.from('teams').select('id, name').order('name'),
+      ]);
 
-    setTeams(teamsData || []);
+      if (profilesResult.error) throw profilesResult.error;
+      if (teamsResult.error) throw teamsResult.error;
 
-    // Load users with their teams
-    const { data: usersData, error } = await supabase
-      .from("profiles")
-      .select(`
-        id,
-        email,
-        team_id,
-        teams(name)
-      `)
-      .order("email");
+      const profiles = profilesResult.data || [];
+      const roles = rolesResult.data || [];
+      
+      const usersWithRoles = profiles.map(profile => ({
+        ...profile,
+        user_roles: roles.filter(r => r.user_id === profile.id).map(r => ({ role: r.role }))
+      }));
 
-    if (error) {
+      setUsers(usersWithRoles);
+      setTeams(teamsResult.data || []);
+    } catch (error: any) {
       toast({
         title: "Fehler",
-        description: "Benutzer konnten nicht geladen werden",
+        description: "Daten konnten nicht geladen werden",
         variant: "destructive",
       });
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    // Load roles separately for each user
-    const usersWithRoles: UserWithRoles[] = [];
-    for (const user of usersData || []) {
-      const { data: rolesData } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id);
-
-      usersWithRoles.push({
-        ...user,
-        roles: rolesData?.map(r => r.role) || []
-      });
-    }
-
-    setUsers(usersWithRoles);
   };
 
   const handleTeamChange = async (userId: string, teamId: string | null) => {
-    setLoading(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ team_id: teamId })
-      .eq("id", userId);
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ team_id: teamId === "none" ? null : teamId })
+        .eq('id', userId);
 
-    if (error) {
-      toast({
-        title: "Fehler",
-        description: error.message,
-        variant: "destructive",
-      });
-    } else {
+      if (error) throw error;
+
       toast({
         title: "Erfolg",
         description: "Team-Zuordnung wurde aktualisiert",
       });
       loadData();
+    } catch (error: any) {
+      toast({
+        title: "Fehler",
+        description: error.message,
+        variant: "destructive",
+      });
     }
-    setLoading(false);
   };
 
-  const handleRoleToggle = async (userId: string, role: "admin" | "user") => {
-    setLoading(true);
-    
-    const user = users.find(u => u.id === userId);
-    const hasRole = user?.roles.includes(role);
+  const handleRoleToggle = async (userId: string, role: string, hasRole: boolean) => {
+    try {
+      if (hasRole) {
+        const { error } = await supabase
+          .from('user_roles')
+          .delete()
+          .eq('user_id', userId)
+          .eq('role', role as 'admin' | 'user');
 
-    if (hasRole) {
-      // Remove role
-      const { error } = await supabase
-        .from("user_roles")
-        .delete()
-        .eq("user_id", userId)
-        .eq("role", role);
-
-      if (error) {
-        toast({
-          title: "Fehler",
-          description: error.message,
-          variant: "destructive",
-        });
+        if (error) throw error;
       } else {
-        toast({
-          title: "Erfolg",
-          description: "Rolle wurde entfernt",
-        });
-        loadData();
-      }
-    } else {
-      // Add role
-      const { error } = await supabase
-        .from("user_roles")
-        .insert({ user_id: userId, role });
+        const { error } = await supabase
+          .from('user_roles')
+          .insert({ user_id: userId, role: role as 'admin' | 'user' });
 
-      if (error) {
-        toast({
-          title: "Fehler",
-          description: error.message,
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Erfolg",
-          description: "Rolle wurde hinzugefügt",
-        });
-        loadData();
+        if (error) throw error;
       }
+
+      toast({
+        title: "Erfolg",
+        description: "Rolle wurde aktualisiert",
+      });
+      loadData();
+    } catch (error: any) {
+      toast({
+        title: "Fehler",
+        description: error.message,
+        variant: "destructive",
+      });
     }
-    setLoading(false);
   };
+
+  if (loading) {
+    return <div>Lädt...</div>;
+  }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Benutzerverwaltung</CardTitle>
-        <CardDescription>Verwalten Sie Team-Zuordnungen und Rollen</CardDescription>
+        <CardTitle>Benutzer-Verwaltung</CardTitle>
+        <CardDescription>Teams und Rollen zuordnen</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           {users.map((user) => {
-            const isAdmin = user.roles.includes("admin");
+            const isAdmin = user.user_roles.some((r) => r.role === 'admin');
             
             return (
-              <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
+              <div
+                key={user.id}
+                className="flex items-center justify-between p-4 border rounded-lg"
+              >
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 mb-2">
                     <h3 className="font-semibold">{user.email}</h3>
-                    {isAdmin && <Badge variant="secondary">Admin</Badge>}
+                    {isAdmin && <Badge>Admin</Badge>}
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Team: {user.teams ? (user.teams as any).name : "Kein Team"}
+                    Team: {user.teams ? (user.teams as any).name : "Nicht zugewiesen"}
                   </p>
                 </div>
-                <div className="flex gap-4 items-center">
-                  <div className="w-48">
-                    <Select
-                      value={user.team_id || "none"}
-                      onValueChange={(value) => 
-                        handleTeamChange(user.id, value === "none" ? null : value)
-                      }
-                      disabled={loading}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Team auswählen" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">Kein Team</SelectItem>
-                        {teams.map((team) => (
-                          <SelectItem key={team.id} value={team.id}>
-                            {team.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="flex gap-2">
+                  <Select
+                    value={user.team_id || "none"}
+                    onValueChange={(value) => handleTeamChange(user.id, value)}
+                  >
+                    <SelectTrigger className="w-[200px]">
+                      <SelectValue placeholder="Team auswählen" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Kein Team</SelectItem>
+                      {teams.map((team) => (
+                        <SelectItem key={team.id} value={team.id}>
+                          {team.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Button
                     variant={isAdmin ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => handleRoleToggle(user.id, "admin")}
-                    disabled={loading}
+                    onClick={() => handleRoleToggle(user.id, 'admin', isAdmin)}
                   >
-                    {isAdmin ? "Admin entfernen" : "Admin machen"}
+                    {isAdmin ? "Admin entfernen" : "Zu Admin machen"}
                   </Button>
                 </div>
               </div>
             );
           })}
           {users.length === 0 && (
-            <p className="text-center text-muted-foreground py-8">Keine Benutzer vorhanden</p>
+            <p className="text-center text-muted-foreground py-8">
+              Keine Benutzer vorhanden
+            </p>
           )}
         </div>
       </CardContent>
     </Card>
   );
 };
+
+export default UserManagement;

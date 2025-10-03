@@ -8,6 +8,8 @@ import Auth from "./pages/Auth";
 import Account from "./pages/Account";
 import Admin from "./pages/Admin";
 import Setup from "./pages/Setup";
+import Admin from "./pages/Admin";
+import Setup from "./pages/Setup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 

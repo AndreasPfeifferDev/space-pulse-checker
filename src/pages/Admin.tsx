@@ -1,17 +1,15 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TeamManagement } from "@/components/admin/TeamManagement";
-import { UserManagement } from "@/components/admin/UserManagement";
-import { SystemSettings } from "@/components/admin/SystemSettings";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import TeamManagement from "@/components/admin/TeamManagement";
+import UserManagement from "@/components/admin/UserManagement";
+import SystemSettings from "@/components/admin/SystemSettings";
 
 const Admin = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="container mx-auto p-6 max-w-7xl">
+    <div className="container mx-auto p-6 max-w-6xl">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold">Admin-Verwaltung</h1>
         <Button variant="outline" onClick={() => navigate("/")}>
@@ -23,18 +21,18 @@ const Admin = () => {
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="teams">Teams</TabsTrigger>
           <TabsTrigger value="users">Benutzer</TabsTrigger>
-          <TabsTrigger value="settings">System-Einstellungen</TabsTrigger>
+          <TabsTrigger value="settings">Einstellungen</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="teams">
+        
+        <TabsContent value="teams" className="mt-6">
           <TeamManagement />
         </TabsContent>
-
-        <TabsContent value="users">
+        
+        <TabsContent value="users" className="mt-6">
           <UserManagement />
         </TabsContent>
-
-        <TabsContent value="settings">
+        
+        <TabsContent value="settings" className="mt-6">
           <SystemSettings />
         </TabsContent>
       </Tabs>
