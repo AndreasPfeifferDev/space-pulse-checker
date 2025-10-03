@@ -6,130 +6,106 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Slider } from "@/components/ui/slider";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const Survey = () => {
-  const { token } = useParams<{ token: string }>();
+  const { token } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [teamId, setTeamId] = useState<string | null>(null);
   const [teamName, setTeamName] = useState<string>("");
-  const [satisfactionScore, setSatisfactionScore] = useState([3]);
-  const [wellbeingScore, setWellbeingScore] = useState([3]);
-  const [collaborationQuality, setCollaborationQuality] = useState([3]);
-  const [comments, setComments] = useState("");
   const [user, setUser] = useState<any>(null);
+  
+  const [satisfaction, setSatisfaction] = useState<string>("");
+  const [wellbeing, setWellbeing] = useState<string>("");
+  const [collaboration, setCollaboration] = useState<string>("");
+  const [comments, setComments] = useState<string>("");
 
   useEffect(() => {
-    const checkAuth = async () => {
+    const init = async () => {
+      // Check if user is logged in
       const { data: { user } } = await supabase.auth.getUser();
       setUser(user);
-    };
-    
-    checkAuth();
-    
-    if (token) {
-      validateToken();
-    } else {
-      loadUserTeam();
-    }
-  }, [token]);
 
-  const validateToken = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('anonymous_links')
-        .select('team_id, is_active, teams(name)')
-        .eq('link_token', token!)
-        .eq('is_active', true)
-        .maybeSingle();
+      if (token) {
+        // Anonymous survey via link
+        const { data: linkData, error } = await supabase
+          .from('anonymous_links')
+          .select('team_id, is_active, teams(name)')
+          .eq('link_token', token)
+          .maybeSingle();
 
-      if (error) throw error;
-      
-      if (!data) {
-        toast({
-          title: "Ungültiger Link",
-          description: "Dieser Umfrage-Link ist nicht gültig oder wurde deaktiviert",
-          variant: "destructive",
-        });
-        navigate("/");
-        return;
-      }
+        if (error || !linkData || !linkData.is_active) {
+          toast({
+            title: "Fehler",
+            description: "Dieser Link ist ungültig oder abgelaufen",
+            variant: "destructive",
+          });
+          navigate("/");
+          return;
+        }
 
-      setTeamId(data.team_id);
-      setTeamName((data.teams as any).name);
-    } catch (error: any) {
-      toast({
-        title: "Fehler",
-        description: error.message,
-        variant: "destructive",
-      });
-      navigate("/");
-    } finally {
-      setLoading(false);
-    }
-  };
+        setTeamId(linkData.team_id);
+        setTeamName((linkData.teams as any)?.name || "");
+      } else if (user) {
+        // Authenticated user survey
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('team_id, teams(name)')
+          .eq('id', user.id)
+          .maybeSingle();
 
-  const loadUserTeam = async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      if (!user) {
+        if (profile?.team_id) {
+          setTeamId(profile.team_id);
+          setTeamName((profile.teams as any)?.name || "");
+        }
+      } else {
         navigate("/auth");
         return;
       }
 
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('team_id, teams(name)')
-        .eq('id', user.id)
-        .single();
-
-      if (error) throw error;
-      
-      if (!data.team_id) {
-        toast({
-          title: "Kein Team",
-          description: "Sie sind keinem Team zugeordnet",
-          variant: "destructive",
-        });
-        navigate("/");
-        return;
-      }
-
-      setTeamId(data.team_id);
-      setTeamName((data.teams as any).name);
-    } catch (error: any) {
-      toast({
-        title: "Fehler",
-        description: error.message,
-        variant: "destructive",
-      });
-      navigate("/");
-    } finally {
       setLoading(false);
-    }
-  };
+    };
+
+    init();
+  }, [token, navigate, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!teamId) return;
+
+    if (!satisfaction || !wellbeing || !collaboration) {
+      toast({
+        title: "Fehler",
+        description: "Bitte beantworten Sie alle Fragen",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!teamId) {
+      toast({
+        title: "Fehler",
+        description: "Kein Team zugeordnet",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setSubmitting(true);
+
     try {
       const { error } = await supabase
         .from('survey_responses')
         .insert({
-          team_id: teamId,
           user_id: user?.id || null,
+          team_id: teamId,
           link_token: token || null,
-          satisfaction_score: satisfactionScore[0],
-          wellbeing_score: wellbeingScore[0],
-          collaboration_quality: collaborationQuality[0],
-          comments: comments || null,
+          satisfaction_score: parseInt(satisfaction),
+          wellbeing_score: parseInt(wellbeing),
+          collaboration_quality: parseInt(collaboration),
+          comments: comments.trim() || null,
         });
 
       if (error) throw error;
@@ -138,11 +114,19 @@ const Survey = () => {
         title: "Erfolg",
         description: "Ihre Antworten wurden gespeichert",
       });
-      
+
       if (user) {
         navigate("/dashboard");
       } else {
-        navigate("/");
+        // Show success message for anonymous users
+        toast({
+          title: "Vielen Dank!",
+          description: "Ihre Teilnahme wurde erfolgreich gespeichert",
+        });
+        setSatisfaction("");
+        setWellbeing("");
+        setCollaboration("");
+        setComments("");
       }
     } catch (error: any) {
       toast({
@@ -169,77 +153,61 @@ const Survey = () => {
         <CardHeader>
           <CardTitle>SPACE Metrics Umfrage</CardTitle>
           <CardDescription>
-            Team: {teamName} - Ihre Meinung ist wichtig
+            {teamName && `Team: ${teamName} - `}
+            Ihre Antworten helfen uns, die Teamproduktivität zu verbessern
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <Label>
-                Zufriedenheit (1 = sehr unzufrieden, 5 = sehr zufrieden)
-              </Label>
-              <div className="flex items-center gap-4">
-                <Slider
-                  value={satisfactionScore}
-                  onValueChange={setSatisfactionScore}
-                  min={1}
-                  max={5}
-                  step={1}
-                  className="flex-1"
-                />
-                <span className="text-2xl font-bold w-8 text-center">
-                  {satisfactionScore[0]}
-                </span>
-              </div>
+            <div className="space-y-3">
+              <Label>Wie zufrieden sind Sie mit Ihrer Arbeit? (Satisfaction)</Label>
+              <RadioGroup value={satisfaction} onValueChange={setSatisfaction}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`sat-${score}`} />
+                    <Label htmlFor={`sat-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Sehr unzufrieden" : score === 5 ? "Sehr zufrieden" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Wie würden Sie Ihr Wohlbefinden bewerten? (Well-being)</Label>
+              <RadioGroup value={wellbeing} onValueChange={setWellbeing}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`well-${score}`} />
+                    <Label htmlFor={`well-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Sehr schlecht" : score === 5 ? "Sehr gut" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Wie bewerten Sie die Zusammenarbeit im Team? (Collaboration)</Label>
+              <RadioGroup value={collaboration} onValueChange={setCollaboration}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`coll-${score}`} />
+                    <Label htmlFor={`coll-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Sehr schlecht" : score === 5 ? "Sehr gut" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
             </div>
 
             <div className="space-y-2">
-              <Label>
-                Wohlbefinden (1 = sehr schlecht, 5 = sehr gut)
-              </Label>
-              <div className="flex items-center gap-4">
-                <Slider
-                  value={wellbeingScore}
-                  onValueChange={setWellbeingScore}
-                  min={1}
-                  max={5}
-                  step={1}
-                  className="flex-1"
-                />
-                <span className="text-2xl font-bold w-8 text-center">
-                  {wellbeingScore[0]}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label>
-                Zusammenarbeitsqualität (1 = sehr schlecht, 5 = sehr gut)
-              </Label>
-              <div className="flex items-center gap-4">
-                <Slider
-                  value={collaborationQuality}
-                  onValueChange={setCollaborationQuality}
-                  min={1}
-                  max={5}
-                  step={1}
-                  className="flex-1"
-                />
-                <span className="text-2xl font-bold w-8 text-center">
-                  {collaborationQuality[0]}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="comments">
-                Kommentare (optional)
-              </Label>
+              <Label htmlFor="comments">Weitere Kommentare (optional)</Label>
               <Textarea
                 id="comments"
                 value={comments}
                 onChange={(e) => setComments(e.target.value)}
-                placeholder="Teilen Sie Ihre Gedanken..."
+                placeholder="Teilen Sie uns Ihre Gedanken mit..."
                 rows={4}
               />
             </div>

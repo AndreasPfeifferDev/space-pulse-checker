@@ -24,12 +24,12 @@ const App = () => (
         <Routes>
           <Route path="/setup" element={<Setup />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/survey/:token" element={<Survey />} />
+          <Route path="/survey" element={<ProtectedRoute><Survey /></ProtectedRoute>} />
           <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
           <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/survey" element={<ProtectedRoute><Survey /></ProtectedRoute>} />
-          <Route path="/survey/:token" element={<Survey />} />
           <Route path="/admin" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
