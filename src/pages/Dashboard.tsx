@@ -9,6 +9,11 @@ interface Stats {
   satisfaction: number;
   wellbeing: number;
   collaboration: number;
+  communication: number;
+  infoAccess: number;
+  meetingEff: number;
+  workflowEff: number;
+  toolEff: number;
   count: number;
 }
 
@@ -69,18 +74,28 @@ const Dashboard = () => {
       // Get user's own responses
       const { data: userResponses } = await supabase
         .from('survey_responses')
-        .select('satisfaction_score, wellbeing_score, collaboration_quality')
+        .select('satisfaction_score, wellbeing_score, collaboration_quality, communication_effectiveness, information_accessibility, meeting_efficiency, workflow_efficiency, tool_effectiveness')
         .eq('user_id', user.id);
 
       if (userResponses && userResponses.length > 0) {
         const avgSat = userResponses.reduce((sum, r) => sum + r.satisfaction_score, 0) / userResponses.length;
         const avgWell = userResponses.reduce((sum, r) => sum + r.wellbeing_score, 0) / userResponses.length;
         const avgColl = userResponses.reduce((sum, r) => sum + r.collaboration_quality, 0) / userResponses.length;
+        const avgComm = userResponses.reduce((sum, r) => sum + (r.communication_effectiveness || 0), 0) / userResponses.length;
+        const avgInfo = userResponses.reduce((sum, r) => sum + (r.information_accessibility || 0), 0) / userResponses.length;
+        const avgMeet = userResponses.reduce((sum, r) => sum + (r.meeting_efficiency || 0), 0) / userResponses.length;
+        const avgWork = userResponses.reduce((sum, r) => sum + (r.workflow_efficiency || 0), 0) / userResponses.length;
+        const avgTool = userResponses.reduce((sum, r) => sum + (r.tool_effectiveness || 0), 0) / userResponses.length;
         
         setUserStats({
           satisfaction: Math.round(avgSat * 10) / 10,
           wellbeing: Math.round(avgWell * 10) / 10,
           collaboration: Math.round(avgColl * 10) / 10,
+          communication: Math.round(avgComm * 10) / 10,
+          infoAccess: Math.round(avgInfo * 10) / 10,
+          meetingEff: Math.round(avgMeet * 10) / 10,
+          workflowEff: Math.round(avgWork * 10) / 10,
+          toolEff: Math.round(avgTool * 10) / 10,
           count: userResponses.length,
         });
       }
@@ -88,18 +103,28 @@ const Dashboard = () => {
       // Get team aggregates
       const { data: teamResponses } = await supabase
         .from('survey_responses')
-        .select('satisfaction_score, wellbeing_score, collaboration_quality')
+        .select('satisfaction_score, wellbeing_score, collaboration_quality, communication_effectiveness, information_accessibility, meeting_efficiency, workflow_efficiency, tool_effectiveness')
         .eq('team_id', profile.team_id);
 
       if (teamResponses && teamResponses.length > 0) {
         const avgSat = teamResponses.reduce((sum, r) => sum + r.satisfaction_score, 0) / teamResponses.length;
         const avgWell = teamResponses.reduce((sum, r) => sum + r.wellbeing_score, 0) / teamResponses.length;
         const avgColl = teamResponses.reduce((sum, r) => sum + r.collaboration_quality, 0) / teamResponses.length;
+        const avgComm = teamResponses.reduce((sum, r) => sum + (r.communication_effectiveness || 0), 0) / teamResponses.length;
+        const avgInfo = teamResponses.reduce((sum, r) => sum + (r.information_accessibility || 0), 0) / teamResponses.length;
+        const avgMeet = teamResponses.reduce((sum, r) => sum + (r.meeting_efficiency || 0), 0) / teamResponses.length;
+        const avgWork = teamResponses.reduce((sum, r) => sum + (r.workflow_efficiency || 0), 0) / teamResponses.length;
+        const avgTool = teamResponses.reduce((sum, r) => sum + (r.tool_effectiveness || 0), 0) / teamResponses.length;
         
         setTeamStats({
           satisfaction: Math.round(avgSat * 10) / 10,
           wellbeing: Math.round(avgWell * 10) / 10,
           collaboration: Math.round(avgColl * 10) / 10,
+          communication: Math.round(avgComm * 10) / 10,
+          infoAccess: Math.round(avgInfo * 10) / 10,
+          meetingEff: Math.round(avgMeet * 10) / 10,
+          workflowEff: Math.round(avgWork * 10) / 10,
+          toolEff: Math.round(avgTool * 10) / 10,
           count: teamResponses.length,
         });
       }
@@ -195,6 +220,26 @@ const Dashboard = () => {
                   <span className="text-sm font-medium">Zusammenarbeit:</span>
                   <span className="text-2xl font-bold">{userStats.collaboration}/5</span>
                 </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Kommunikation:</span>
+                  <span className="text-2xl font-bold">{userStats.communication}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Info-Zugang:</span>
+                  <span className="text-2xl font-bold">{userStats.infoAccess}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Meeting-Effizienz:</span>
+                  <span className="text-2xl font-bold">{userStats.meetingEff}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Workflow-Effizienz:</span>
+                  <span className="text-2xl font-bold">{userStats.workflowEff}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Tool-Effektivität:</span>
+                  <span className="text-2xl font-bold">{userStats.toolEff}/5</span>
+                </div>
                 <div className="text-sm text-muted-foreground mt-4">
                   Basierend auf {userStats.count} Antwort(en)
                 </div>
@@ -228,6 +273,26 @@ const Dashboard = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium">Zusammenarbeit:</span>
                   <span className="text-2xl font-bold">{teamStats.collaboration}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Kommunikation:</span>
+                  <span className="text-2xl font-bold">{teamStats.communication}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Info-Zugang:</span>
+                  <span className="text-2xl font-bold">{teamStats.infoAccess}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Meeting-Effizienz:</span>
+                  <span className="text-2xl font-bold">{teamStats.meetingEff}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Workflow-Effizienz:</span>
+                  <span className="text-2xl font-bold">{teamStats.workflowEff}/5</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">Tool-Effektivität:</span>
+                  <span className="text-2xl font-bold">{teamStats.toolEff}/5</span>
                 </div>
                 <div className="text-sm text-muted-foreground mt-4">
                   Basierend auf {teamStats.count} Antwort(en)

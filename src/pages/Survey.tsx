@@ -21,6 +21,11 @@ const Survey = () => {
   const [satisfaction, setSatisfaction] = useState<string>("");
   const [wellbeing, setWellbeing] = useState<string>("");
   const [collaboration, setCollaboration] = useState<string>("");
+  const [communication, setCommunication] = useState<string>("");
+  const [infoAccess, setInfoAccess] = useState<string>("");
+  const [meetingEff, setMeetingEff] = useState<string>("");
+  const [workflowEff, setWorkflowEff] = useState<string>("");
+  const [toolEff, setToolEff] = useState<string>("");
   const [comments, setComments] = useState<string>("");
 
   useEffect(() => {
@@ -75,7 +80,7 @@ const Survey = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!satisfaction || !wellbeing || !collaboration) {
+    if (!satisfaction || !wellbeing || !collaboration || !communication || !infoAccess || !meetingEff || !workflowEff || !toolEff) {
       toast({
         title: "Fehler",
         description: "Bitte beantworten Sie alle Fragen",
@@ -105,6 +110,11 @@ const Survey = () => {
           satisfaction_score: parseInt(satisfaction),
           wellbeing_score: parseInt(wellbeing),
           collaboration_quality: parseInt(collaboration),
+          communication_effectiveness: parseInt(communication),
+          information_accessibility: parseInt(infoAccess),
+          meeting_efficiency: parseInt(meetingEff),
+          workflow_efficiency: parseInt(workflowEff),
+          tool_effectiveness: parseInt(toolEff),
           comments: comments.trim() || null,
         });
 
@@ -126,6 +136,11 @@ const Survey = () => {
         setSatisfaction("");
         setWellbeing("");
         setCollaboration("");
+        setCommunication("");
+        setInfoAccess("");
+        setMeetingEff("");
+        setWorkflowEff("");
+        setToolEff("");
         setComments("");
       }
     } catch (error: any) {
@@ -195,6 +210,76 @@ const Survey = () => {
                     <RadioGroupItem value={score.toString()} id={`coll-${score}`} />
                     <Label htmlFor={`coll-${score}`} className="font-normal">
                       {score} - {score === 1 ? "Sehr schlecht" : score === 5 ? "Sehr gut" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Wie effektiv ist die Kommunikation im Team? (Communication)</Label>
+              <RadioGroup value={communication} onValueChange={setCommunication}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`comm-${score}`} />
+                    <Label htmlFor={`comm-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Sehr ineffektiv" : score === 5 ? "Sehr effektiv" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Wie zugänglich sind benötigte Informationen? (Information Accessibility)</Label>
+              <RadioGroup value={infoAccess} onValueChange={setInfoAccess}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`info-${score}`} />
+                    <Label htmlFor={`info-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Schwer zugänglich" : score === 5 ? "Leicht zugänglich" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Wie effizient sind Meetings? (Meeting Efficiency)</Label>
+              <RadioGroup value={meetingEff} onValueChange={setMeetingEff}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`meet-${score}`} />
+                    <Label htmlFor={`meet-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Sehr ineffizient" : score === 5 ? "Sehr effizient" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Wie effizient sind die Workflows? (Workflow Efficiency)</Label>
+              <RadioGroup value={workflowEff} onValueChange={setWorkflowEff}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`work-${score}`} />
+                    <Label htmlFor={`work-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Sehr ineffizient" : score === 5 ? "Sehr effizient" : ""}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Wie effektiv sind die verwendeten Tools? (Tool Effectiveness)</Label>
+              <RadioGroup value={toolEff} onValueChange={setToolEff}>
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <div key={score} className="flex items-center space-x-2">
+                    <RadioGroupItem value={score.toString()} id={`tool-${score}`} />
+                    <Label htmlFor={`tool-${score}`} className="font-normal">
+                      {score} - {score === 1 ? "Sehr ineffektiv" : score === 5 ? "Sehr effektiv" : ""}
                     </Label>
                   </div>
                 ))}

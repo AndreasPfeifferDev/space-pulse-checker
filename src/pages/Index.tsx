@@ -10,23 +10,23 @@ const Index = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const checkAdminRole = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', user.id)
+          .eq('role', 'admin')
+          .maybeSingle();
+
+        setIsAdmin(!!data);
+      }
+      setLoading(false);
+    };
+
     checkAdminRole();
   }, []);
-
-  const checkAdminRole = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      const { data } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .eq('role', 'admin')
-        .maybeSingle();
-
-      setIsAdmin(!!data);
-    }
-    setLoading(false);
-  };
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -71,7 +71,7 @@ const Index = () => {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Sehen Sie Ihre Satisfaction- und Well-Being-Werte
+                Sehen Sie alle SPACE-Metriken: Satisfaction, Performance, Activity, Communication, Efficiency
               </p>
             </CardContent>
           </Card>
@@ -85,7 +85,7 @@ const Index = () => {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Helfen Sie mit, die Team-Produktivität zu verbessern
+                Bewerten Sie Satisfaction, Well-Being, Collaboration, Communication & Efficiency
               </p>
             </CardContent>
           </Card>

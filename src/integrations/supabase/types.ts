@@ -147,38 +147,53 @@ export type Database = {
         Row: {
           collaboration_quality: number
           comments: string | null
+          communication_effectiveness: number | null
           created_at: string
           id: string
+          information_accessibility: number | null
           link_token: string | null
+          meeting_efficiency: number | null
           satisfaction_score: number
           sprint_date: string
           team_id: string
+          tool_effectiveness: number | null
           user_id: string | null
           wellbeing_score: number
+          workflow_efficiency: number | null
         }
         Insert: {
           collaboration_quality: number
           comments?: string | null
+          communication_effectiveness?: number | null
           created_at?: string
           id?: string
+          information_accessibility?: number | null
           link_token?: string | null
+          meeting_efficiency?: number | null
           satisfaction_score: number
           sprint_date?: string
           team_id: string
+          tool_effectiveness?: number | null
           user_id?: string | null
           wellbeing_score: number
+          workflow_efficiency?: number | null
         }
         Update: {
           collaboration_quality?: number
           comments?: string | null
+          communication_effectiveness?: number | null
           created_at?: string
           id?: string
+          information_accessibility?: number | null
           link_token?: string | null
+          meeting_efficiency?: number | null
           satisfaction_score?: number
           sprint_date?: string
           team_id?: string
+          tool_effectiveness?: number | null
           user_id?: string | null
           wellbeing_score?: number
+          workflow_efficiency?: number | null
         }
         Relationships: [
           {
