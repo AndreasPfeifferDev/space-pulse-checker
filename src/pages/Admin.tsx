@@ -1,34 +1,38 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import TeamManagement from "@/components/admin/TeamManagement";
 import UserManagement from "@/components/admin/UserManagement";
 import SystemSettings from "@/components/admin/SystemSettings";
 import AnonymousLinks from "@/components/admin/AnonymousLinks";
 import ManualMetrics from "@/components/admin/ManualMetrics";
 import Navigation from "@/components/Navigation";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Admin = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <LanguageSwitcher />
       <div className="container mx-auto p-6 max-w-6xl">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Admin-Verwaltung</h1>
+        <h1 className="text-3xl font-bold">{t("admin.title")}</h1>
         <Button variant="outline" onClick={() => navigate("/")}>
-          Zurück zur Startseite
+          {t("admin.backToHome")}
         </Button>
       </div>
 
       <Tabs defaultValue="teams" className="w-full">
         <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="teams">Teams</TabsTrigger>
-          <TabsTrigger value="users">Benutzer</TabsTrigger>
-          <TabsTrigger value="links">Umfrage-Links</TabsTrigger>
-          <TabsTrigger value="metrics">Metriken</TabsTrigger>
-          <TabsTrigger value="settings">Einstellungen</TabsTrigger>
+          <TabsTrigger value="teams">{t("admin.teams")}</TabsTrigger>
+          <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>
+          <TabsTrigger value="links">{t("admin.links")}</TabsTrigger>
+          <TabsTrigger value="metrics">{t("admin.metrics")}</TabsTrigger>
+          <TabsTrigger value="settings">{t("admin.settings")}</TabsTrigger>
         </TabsList>
         
         <TabsContent value="teams" className="mt-6">

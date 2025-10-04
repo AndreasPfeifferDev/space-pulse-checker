@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/Navigation";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Account = () => {
   const [email, setEmail] = useState("");
@@ -16,6 +18,7 @@ const Account = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -44,8 +47,8 @@ const Account = () => {
     
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Fehler",
-        description: "Passwörter stimmen nicht überein",
+        title: t("account.error"),
+        description: t("account.passwordError"),
         variant: "destructive",
       });
       return;
@@ -53,8 +56,8 @@ const Account = () => {
 
     if (newPassword.length < 6) {
       toast({
-        title: "Fehler",
-        description: "Passwort muss mindestens 6 Zeichen lang sein",
+        title: t("account.error"),
+        description: t("account.passwordLengthError"),
         variant: "destructive",
       });
       return;
@@ -70,15 +73,15 @@ const Account = () => {
       if (error) throw error;
 
       toast({
-        title: "Erfolg",
-        description: "Passwort wurde geändert",
+        title: t("account.success"),
+        description: t("account.passwordSuccess"),
       });
       
       setNewPassword("");
       setConfirmPassword("");
     } catch (error: any) {
       toast({
-        title: "Fehler",
+        title: t("account.error"),
         description: error.message,
         variant: "destructive",
       });
@@ -95,34 +98,35 @@ const Account = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <LanguageSwitcher />
       <div className="container mx-auto p-6 max-w-2xl">
       <div className="mb-6">
         <Button variant="outline" onClick={() => navigate("/")}>
-          Zurück zur Startseite
+          {t("account.backToHome")}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Account-Einstellungen</CardTitle>
-          <CardDescription>Verwalten Sie Ihre Account-Daten</CardDescription>
+          <CardTitle>{t("account.title")}</CardTitle>
+          <CardDescription>{t("account.description")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">
-            <Label>E-Mail</Label>
+            <Label>{t("account.email")}</Label>
             <Input value={email} disabled />
           </div>
 
           <div className="space-y-2">
-            <Label>Team</Label>
-            <Input value={teamName || "Kein Team zugewiesen"} disabled />
+            <Label>{t("account.team")}</Label>
+            <Input value={teamName || t("account.noTeam")} disabled />
           </div>
 
           <div className="pt-4 border-t">
-            <h3 className="text-lg font-semibold mb-4">Passwort ändern</h3>
+            <h3 className="text-lg font-semibold mb-4">{t("account.changePassword")}</h3>
             <form onSubmit={handlePasswordChange} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="new-password">Neues Passwort</Label>
+              <Label htmlFor="new-password">{t("account.newPassword")}</Label>
               <Input
                 id="new-password"
                 type="password"
@@ -132,7 +136,7 @@ const Account = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm-password">Passwort bestätigen</Label>
+              <Label htmlFor="confirm-password">{t("account.confirmPassword")}</Label>
               <Input
                 id="confirm-password"
                 type="password"
@@ -142,14 +146,14 @@ const Account = () => {
               />
             </div>
               <Button type="submit" disabled={loading}>
-                {loading ? "Wird gespeichert..." : "Passwort ändern"}
+                {loading ? t("account.saving") : t("account.changePasswordButton")}
               </Button>
             </form>
           </div>
 
           <div className="pt-6 border-t">
             <Button variant="destructive" onClick={handleSignOut}>
-              Abmelden
+              {t("account.signOut")}
             </Button>
           </div>
         </CardContent>

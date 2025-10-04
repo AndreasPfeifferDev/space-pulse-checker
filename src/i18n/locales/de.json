@@ -1,0 +1,56 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "dashboardAnalytics": "Dashboard Analytics",
+    "survey": "Umfrage",
+    "account": "Account",
+    "admin": "Admin"
+  },
+  "auth": {
+    "title": "SPACE Metrics Tool",
+    "subtitle": "Melden Sie sich an, um Ihre Metriken zu verwalten",
+    "signIn": "Anmelden",
+    "signUp": "Registrieren",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "signInButton": "Anmelden",
+    "signUpButton": "Registrieren",
+    "loading": "Lädt..."
+  },
+  "account": {
+    "title": "Account-Einstellungen",
+    "description": "Verwalten Sie Ihre Account-Daten",
+    "email": "E-Mail",
+    "team": "Team",
+    "noTeam": "Kein Team zugewiesen",
+    "changePassword": "Passwort ändern",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "changePasswordButton": "Passwort ändern",
+    "saving": "Wird gespeichert...",
+    "signOut": "Abmelden",
+    "backToHome": "Zurück zur Startseite",
+    "passwordError": "Passwörter stimmen nicht überein",
+    "passwordLengthError": "Passwort muss mindestens 6 Zeichen lang sein",
+    "passwordSuccess": "Passwort wurde geändert",
+    "error": "Fehler",
+    "success": "Erfolg"
+  },
+  "admin": {
+    "title": "Admin-Verwaltung",
+    "backToHome": "Zurück zur Startseite",
+    "teams": "Teams",
+    "users": "Benutzer",
+    "links": "Umfrage-Links",
+    "metrics": "Metriken",
+    "settings": "Einstellungen"
+  },
+  "common": {
+    "back": "Zurück",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "loading": "Lädt..."
+  }
+}

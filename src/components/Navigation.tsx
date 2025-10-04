@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Menu, Home, BarChart3, ClipboardList, User, Settings } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Sheet,
   SheetContent,
@@ -15,6 +16,7 @@ const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const location = useLocation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     checkAdminStatus();
@@ -35,14 +37,14 @@ const Navigation = () => {
   };
 
   const navItems = [
-    { name: "Dashboard", path: "/", icon: Home },
-    { name: "Dashboard Analytics", path: "/dashboard", icon: BarChart3 },
-    { name: "Umfrage", path: "/survey", icon: ClipboardList },
-    { name: "Account", path: "/account", icon: User },
+    { name: t("nav.dashboard"), path: "/", icon: Home },
+    { name: t("nav.dashboardAnalytics"), path: "/dashboard", icon: BarChart3 },
+    { name: t("nav.survey"), path: "/survey", icon: ClipboardList },
+    { name: t("nav.account"), path: "/account", icon: User },
   ];
 
   if (isAdmin) {
-    navItems.push({ name: "Admin", path: "/admin", icon: Settings });
+    navItems.push({ name: t("nav.admin"), path: "/admin", icon: Settings });
   }
 
   const isActive = (path: string) => location.pathname === path;

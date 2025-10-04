@@ -1,0 +1,56 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "dashboardAnalytics": "Dashboard Analytics",
+    "survey": "Survey",
+    "account": "Account",
+    "admin": "Admin"
+  },
+  "auth": {
+    "title": "SPACE Metrics Tool",
+    "subtitle": "Sign in to manage your metrics",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "signInButton": "Sign In",
+    "signUpButton": "Sign Up",
+    "loading": "Loading..."
+  },
+  "account": {
+    "title": "Account Settings",
+    "description": "Manage your account data",
+    "email": "Email",
+    "team": "Team",
+    "noTeam": "No team assigned",
+    "changePassword": "Change Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "changePasswordButton": "Change Password",
+    "saving": "Saving...",
+    "signOut": "Sign Out",
+    "backToHome": "Back to Home",
+    "passwordError": "Passwords do not match",
+    "passwordLengthError": "Password must be at least 6 characters",
+    "passwordSuccess": "Password has been changed",
+    "error": "Error",
+    "success": "Success"
+  },
+  "admin": {
+    "title": "Admin Management",
+    "backToHome": "Back to Home",
+    "teams": "Teams",
+    "users": "Users",
+    "links": "Survey Links",
+    "metrics": "Metrics",
+    "settings": "Settings"
+  },
+  "common": {
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading..."
+  }
+}
