@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import { Copy, Plus, Trash2 } from "lucide-react";
 import {
   Select,
@@ -33,6 +34,7 @@ const AnonymousLinks = () => {
   const [selectedTeamId, setSelectedTeamId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     loadData();
@@ -58,8 +60,8 @@ const AnonymousLinks = () => {
       setTeams(teamsResult.data || []);
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: "Daten konnten nicht geladen werden",
+        title: t('admin.links.toast.errorLoadTitle'),
+        description: t('admin.links.toast.errorLoadDescription'),
         variant: "destructive",
       });
     } finally {
@@ -70,8 +72,8 @@ const AnonymousLinks = () => {
   const generateLink = async () => {
     if (!selectedTeamId) {
       toast({
-        title: "Fehler",
-        description: "Bitte wählen Sie ein Team aus",
+        title: t('admin.links.toast.errorNoTeamTitle'),
+        description: t('admin.links.toast.errorNoTeamDescription'),
         variant: "destructive",
       });
       return;
@@ -89,14 +91,14 @@ const AnonymousLinks = () => {
       if (error) throw error;
 
       toast({
-        title: "Erfolg",
-        description: "Anonymer Link wurde erstellt",
+        title: t('admin.links.toast.successCreateTitle'),
+        description: t('admin.links.toast.successCreateDescription'),
       });
       loadData();
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: error.message,
+        title: t('admin.links.toast.errorCreateTitle'),
+        description: t('admin.links.toast.errorCreateDescription'),
         variant: "destructive",
       });
     }
@@ -106,13 +108,13 @@ const AnonymousLinks = () => {
     const url = `${window.location.origin}/survey/${token}`;
     navigator.clipboard.writeText(url);
     toast({
-      title: "Kopiert",
-      description: "Link wurde in die Zwischenablage kopiert",
+      title: t('admin.links.toast.copiedTitle'),
+      description: t('admin.links.toast.copiedDescription'),
     });
   };
 
   const deleteLink = async (linkId: string) => {
-    if (!confirm("Möchten Sie diesen Link wirklich löschen?")) return;
+    if (!confirm(t('admin.teamManagement.confirmDeleteDescription'))) return;
 
     try {
       const { error } = await supabase
@@ -123,38 +125,38 @@ const AnonymousLinks = () => {
       if (error) throw error;
 
       toast({
-        title: "Erfolg",
-        description: "Link wurde gelöscht",
+        title: t('admin.links.toast.successUpdateTitle'),
+        description: t('admin.links.toast.successUpdateDescription'),
       });
       loadData();
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: error.message,
+        title: t('admin.links.toast.errorUpdateTitle'),
+        description: t('admin.links.toast.errorUpdateDescription'),
         variant: "destructive",
       });
     }
   };
 
   if (loading) {
-    return <div>Lädt...</div>;
+    return <div>{t('common.loading')}</div>;
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Anonyme Umfrage-Links</CardTitle>
+        <CardTitle>{t('admin.links.title')}</CardTitle>
         <CardDescription>
-          Erstellen Sie anonyme Links für Team-Mitglieder zur Teilnahme an Umfragen
+          {t('admin.links.description')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex flex-col sm:flex-row gap-4 sm:items-end">
           <div className="flex-1 space-y-2">
-            <Label>Team auswählen</Label>
+            <Label>{t('admin.links.selectTeam')}</Label>
             <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
               <SelectTrigger>
-                <SelectValue placeholder="Team auswählen" />
+                <SelectValue placeholder={t('admin.links.selectTeamPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 {teams.map((team) => (
@@ -167,7 +169,7 @@ const AnonymousLinks = () => {
           </div>
           <Button onClick={generateLink} className="w-full sm:w-auto">
             <Plus className="mr-2 h-4 w-4" />
-            Link erstellen
+            {t('admin.links.createLink')}
           </Button>
         </div>
 
@@ -194,7 +196,7 @@ const AnonymousLinks = () => {
                   className="flex-1 sm:flex-none"
                 >
                   <Copy className="h-4 w-4 sm:mr-0" />
-                  <span className="ml-2 sm:hidden">Kopieren</span>
+                  <span className="ml-2 sm:hidden">{t('admin.links.copyLink')}</span>
                 </Button>
                 <Button
                   variant="destructive"
@@ -203,7 +205,7 @@ const AnonymousLinks = () => {
                   className="flex-1 sm:flex-none"
                 >
                   <Trash2 className="h-4 w-4 sm:mr-0" />
-                  <span className="ml-2 sm:hidden">Löschen</span>
+                  <span className="ml-2 sm:hidden">{t('common.delete')}</span>
                 </Button>
               </div>
             </div>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import {
   Dialog,
@@ -29,6 +30,7 @@ const TeamManagement = () => {
   const [editingTeam, setEditingTeam] = useState<Team | null>(null);
   const [teamName, setTeamName] = useState("");
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     loadTeams();
@@ -45,8 +47,8 @@ const TeamManagement = () => {
       setTeams(data || []);
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: "Teams konnten nicht geladen werden",
+        title: t('admin.teamManagement.toast.errorLoadTitle'),
+        description: t('admin.teamManagement.toast.errorLoadDescription'),
         variant: "destructive",
       });
     } finally {
@@ -57,8 +59,8 @@ const TeamManagement = () => {
   const handleSave = async () => {
     if (!teamName.trim()) {
       toast({
-        title: "Fehler",
-        description: "Bitte geben Sie einen Team-Namen ein",
+        title: t('admin.teamManagement.toast.errorNameTitle'),
+        description: t('admin.teamManagement.toast.errorNameDescription'),
         variant: "destructive",
       });
       return;
@@ -73,8 +75,8 @@ const TeamManagement = () => {
 
         if (error) throw error;
         toast({
-          title: "Erfolg",
-          description: "Team wurde aktualisiert",
+          title: t('admin.teamManagement.toast.successUpdateTitle'),
+          description: t('admin.teamManagement.toast.successUpdateDescription'),
         });
       } else {
         const { error } = await supabase
@@ -83,8 +85,8 @@ const TeamManagement = () => {
 
         if (error) throw error;
         toast({
-          title: "Erfolg",
-          description: "Team wurde erstellt",
+          title: t('admin.teamManagement.toast.successCreateTitle'),
+          description: t('admin.teamManagement.toast.successCreateDescription'),
         });
       }
 
@@ -94,15 +96,15 @@ const TeamManagement = () => {
       loadTeams();
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: error.message,
+        title: t('admin.teamManagement.toast.errorSaveTitle'),
+        description: t('admin.teamManagement.toast.errorSaveDescription'),
         variant: "destructive",
       });
     }
   };
 
   const handleDelete = async (teamId: string) => {
-    if (!confirm("Möchten Sie dieses Team wirklich löschen?")) return;
+    if (!confirm(t('admin.teamManagement.confirmDeleteDescription'))) return;
 
     try {
       const { error } = await supabase
@@ -113,14 +115,14 @@ const TeamManagement = () => {
       if (error) throw error;
 
       toast({
-        title: "Erfolg",
-        description: "Team wurde gelöscht",
+        title: t('admin.teamManagement.toast.successDeleteTitle'),
+        description: t('admin.teamManagement.toast.successDeleteDescription'),
       });
       loadTeams();
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: error.message,
+        title: t('admin.teamManagement.toast.errorDeleteTitle'),
+        description: t('admin.teamManagement.toast.errorDeleteDescription'),
         variant: "destructive",
       });
     }
@@ -138,7 +140,7 @@ const TeamManagement = () => {
   };
 
   if (loading) {
-    return <div>Lädt...</div>;
+    return <div>{t('common.loading')}</div>;
   }
 
   return (
@@ -146,41 +148,41 @@ const TeamManagement = () => {
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <CardTitle>Team-Verwaltung</CardTitle>
-            <CardDescription>Teams erstellen und verwalten</CardDescription>
+            <CardTitle>{t('admin.teamManagement.title')}</CardTitle>
+            <CardDescription>{t('admin.teamManagement.description')}</CardDescription>
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button onClick={() => openDialog()} className="w-full sm:w-auto">
                 <Plus className="mr-2 h-4 w-4" />
-                Neues Team
+                {t('admin.teamManagement.createTeam')}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
-                  {editingTeam ? "Team bearbeiten" : "Neues Team erstellen"}
+                  {editingTeam ? t('admin.teamManagement.editTeam') : t('admin.teamManagement.createTeam')}
                 </DialogTitle>
                 <DialogDescription>
-                  Geben Sie einen Namen für das Team ein
+                  {t('admin.teamManagement.description')}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="team-name">Team-Name</Label>
+                  <Label htmlFor="team-name">{t('admin.teamManagement.teamName')}</Label>
                   <Input
                     id="team-name"
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
-                    placeholder="z.B. Development Team"
+                    placeholder={t('admin.teamManagement.teamNamePlaceholder')}
                   />
                 </div>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setDialogOpen(false)}>
-                  Abbrechen
+                  {t('admin.teamManagement.cancel')}
                 </Button>
-                <Button onClick={handleSave}>Speichern</Button>
+                <Button onClick={handleSave}>{t('admin.teamManagement.save')}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -207,7 +209,7 @@ const TeamManagement = () => {
                   className="flex-1 sm:flex-none"
                 >
                   <Pencil className="h-4 w-4 sm:mr-0" />
-                  <span className="ml-2 sm:hidden">Bearbeiten</span>
+                  <span className="ml-2 sm:hidden">{t('admin.teamManagement.edit')}</span>
                 </Button>
                 <Button
                   variant="destructive"
@@ -216,14 +218,14 @@ const TeamManagement = () => {
                   className="flex-1 sm:flex-none"
                 >
                   <Trash2 className="h-4 w-4 sm:mr-0" />
-                  <span className="ml-2 sm:hidden">Löschen</span>
+                  <span className="ml-2 sm:hidden">{t('admin.teamManagement.delete')}</span>
                 </Button>
               </div>
             </div>
           ))}
           {teams.length === 0 && (
             <p className="text-center text-muted-foreground py-8">
-              Keine Teams vorhanden
+              {t('admin.teams')} - {t('common.loading')}
             </p>
           )}
         </div>

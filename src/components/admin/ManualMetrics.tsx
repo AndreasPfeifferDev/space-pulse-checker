@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -38,6 +39,7 @@ const ManualMetrics = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   // Performance metrics
   const [tasksCompleted, setTasksCompleted] = useState("");
@@ -68,8 +70,8 @@ const ManualMetrics = () => {
       setTeams(data || []);
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: "Teams konnten nicht geladen werden",
+        title: t('admin.metricsManagement.toast.errorLoadTitle'),
+        description: t('admin.metricsManagement.toast.errorLoadDescription'),
         variant: "destructive",
       });
     } finally {
@@ -82,8 +84,8 @@ const ManualMetrics = () => {
 
     if (!selectedTeamId) {
       toast({
-        title: "Fehler",
-        description: "Bitte wählen Sie ein Team aus",
+        title: t('admin.metricsManagement.toast.errorNoTeamTitle'),
+        description: t('admin.metricsManagement.toast.errorNoTeamDescription'),
         variant: "destructive",
       });
       return;
@@ -105,10 +107,9 @@ const ManualMetrics = () => {
     const validation = manualMetricsSchema.safeParse(formData);
     
     if (!validation.success) {
-      const firstError = validation.error.errors[0];
       toast({
-        title: "Validierungsfehler",
-        description: firstError.message,
+        title: t('admin.metricsManagement.toast.errorTitle'),
+        description: validation.error.errors[0].message,
         variant: "destructive",
       });
       return;
@@ -139,8 +140,8 @@ const ManualMetrics = () => {
       if (error) throw error;
 
       toast({
-        title: "Erfolg",
-        description: "Metriken wurden gespeichert",
+        title: t('admin.metricsManagement.toast.successTitle'),
+        description: t('admin.metricsManagement.toast.successDescription'),
       });
 
       // Reset form
@@ -155,8 +156,8 @@ const ManualMetrics = () => {
       setNotes("");
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: error.message,
+        title: t('admin.metricsManagement.toast.errorTitle'),
+        description: t('admin.metricsManagement.toast.errorDescription'),
         variant: "destructive",
       });
     } finally {
@@ -165,15 +166,15 @@ const ManualMetrics = () => {
   };
 
   if (loading) {
-    return <div>Lädt...</div>;
+    return <div>{t('common.loading')}</div>;
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Manuelle Metriken erfassen</CardTitle>
+        <CardTitle>{t('admin.metricsManagement.title')}</CardTitle>
         <CardDescription>
-          Erfassen Sie Performance- und Activity-Metriken für ein Team
+          {t('admin.metricsManagement.description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -196,7 +197,7 @@ const ManualMetrics = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Sprint-Datum *</Label>
+              <Label>{t('admin.metricsManagement.sprintDate')}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -207,7 +208,7 @@ const ManualMetrics = () => {
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {sprintDate ? format(sprintDate, "PPP") : <span>Datum wählen</span>}
+                    {sprintDate ? format(sprintDate, "PPP") : <span>{t('admin.metricsManagement.sprintDate')}</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -224,10 +225,10 @@ const ManualMetrics = () => {
           </div>
 
           <div className="border-t pt-4">
-            <h3 className="text-lg font-semibold mb-4">Performance Metriken</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('admin.metricsManagement.performanceMetrics')}</h3>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="tasks">Abgeschlossene Tasks</Label>
+                <Label htmlFor="tasks">{t('admin.metricsManagement.tasksCompleted')}</Label>
                 <Input
                   id="tasks"
                   type="number"
