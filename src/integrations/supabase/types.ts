@@ -116,6 +116,8 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          invitation_accepted_at: string | null
+          invitation_sent_at: string | null
           team_id: string | null
           updated_at: string
         }
@@ -123,6 +125,8 @@ export type Database = {
           created_at?: string
           email: string
           id: string
+          invitation_accepted_at?: string | null
+          invitation_sent_at?: string | null
           team_id?: string | null
           updated_at?: string
         }
@@ -130,6 +134,8 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          invitation_accepted_at?: string | null
+          invitation_sent_at?: string | null
           team_id?: string | null
           updated_at?: string
         }

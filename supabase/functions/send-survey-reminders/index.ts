@@ -1,8 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Resend } from "npm:resend@4.0.0";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
@@ -70,11 +69,17 @@ const handler = async (req: Request): Promise<Response> => {
 
     for (const recipient of recipients) {
       try {
-        const emailResponse = await resend.emails.send({
-          from: "SPACE Metrics <onboarding@resend.dev>",
-          to: [recipient.email],
-          subject: "⏰ Zeit für Ihre SPACE Metrics Umfrage",
-          html: `
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${RESEND_API_KEY}`,
+          },
+          body: JSON.stringify({
+            from: "SPACE Metrics <onboarding@resend.dev>",
+            to: [recipient.email],
+            subject: "⏰ Zeit für Ihre SPACE Metrics Umfrage",
+            html: `
             <!DOCTYPE html>
             <html>
               <head>
@@ -119,10 +124,18 @@ const handler = async (req: Request): Promise<Response> => {
               </body>
             </html>
           `,
+          }),
         });
 
-        console.log(`Email sent to ${recipient.email}:`, emailResponse);
-        successCount++;
+        if (emailResponse.ok) {
+          const data = await emailResponse.json();
+          console.log(`Email sent to ${recipient.email}:`, data);
+          successCount++;
+        } else {
+          const errorData = await emailResponse.json();
+          console.error(`Failed to send email to ${recipient.email}:`, errorData);
+          errorCount++;
+        }
       } catch (emailError: any) {
         console.error(`Failed to send email to ${recipient.email}:`, emailError);
         errorCount++;
