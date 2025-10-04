@@ -1,1 +1,7 @@
 project_id = "nnnjvselzrlwnnytpjvd"
+
+[functions.setup-admin]
+verify_jwt = false
+
+[functions.send-survey-reminders]
+verify_jwt = false
