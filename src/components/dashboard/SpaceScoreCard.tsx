@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { SpaceDimensionScore } from "@/lib/spaceCalculations";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface SpaceScoreCardProps {
   dimension: SpaceDimensionScore;
@@ -9,6 +10,8 @@ interface SpaceScoreCardProps {
 }
 
 const SpaceScoreCard = ({ dimension, showTrend = false }: SpaceScoreCardProps) => {
+  const { t } = useTranslation();
+  
   const getScoreColor = (score: number) => {
     if (score >= 80) return "text-green-600 dark:text-green-400";
     if (score >= 60) return "text-blue-600 dark:text-blue-400";
@@ -30,7 +33,7 @@ const SpaceScoreCard = ({ dimension, showTrend = false }: SpaceScoreCardProps) =
   };
 
   const getTrendText = () => {
-    if (!dimension.trend || dimension.trend === 0) return "Keine Veränderung";
+    if (!dimension.trend || dimension.trend === 0) return t('dashboardComponents.trendStable');
     const sign = dimension.trend > 0 ? "+" : "";
     return `${sign}${dimension.trend.toFixed(1)}%`;
   };

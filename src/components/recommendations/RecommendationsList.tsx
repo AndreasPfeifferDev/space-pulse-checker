@@ -18,7 +18,7 @@ interface RecommendationsListProps {
 }
 
 const RecommendationsList = ({ scores, teamId }: RecommendationsListProps) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const language = i18n.language as 'de' | 'en';
   
@@ -59,10 +59,8 @@ const RecommendationsList = ({ scores, teamId }: RecommendationsListProps) => {
     } catch (error) {
       console.error('Error loading recommendations:', error);
       toast({
-        title: language === 'de' ? 'Fehler' : 'Error',
-        description: language === 'de' 
-          ? 'Empfehlungen konnten nicht geladen werden' 
-          : 'Failed to load recommendations',
+        title: t('toast.error'),
+        description: t('recommendations.loadError'),
         variant: 'destructive'
       });
     } finally {
@@ -98,10 +96,8 @@ const RecommendationsList = ({ scores, teamId }: RecommendationsListProps) => {
     try {
       if (!teamId) {
         toast({
-          title: language === 'de' ? 'Fehler' : 'Error',
-          description: language === 'de' 
-            ? 'Team-ID nicht verfügbar' 
-            : 'Team ID not available',
+          title: t('toast.error'),
+          description: t('recommendations.noTeamId'),
           variant: 'destructive'
         });
         return;
@@ -110,18 +106,14 @@ const RecommendationsList = ({ scores, teamId }: RecommendationsListProps) => {
       await submitRecommendationFeedback(recommendationId, teamId, wasHelpful, notes);
       
       toast({
-        title: language === 'de' ? 'Danke!' : 'Thank you!',
-        description: language === 'de' 
-          ? 'Ihr Feedback wurde gespeichert' 
-          : 'Your feedback has been saved'
+        title: t('recommendations.thankYou'),
+        description: t('recommendations.feedbackSaved')
       });
     } catch (error) {
       console.error('Error submitting feedback:', error);
       toast({
-        title: language === 'de' ? 'Fehler' : 'Error',
-        description: language === 'de' 
-          ? 'Feedback konnte nicht gespeichert werden' 
-          : 'Failed to save feedback',
+        title: t('toast.error'),
+        description: t('recommendations.toastFeedbackError'),
         variant: 'destructive'
       });
     }
@@ -132,7 +124,7 @@ const RecommendationsList = ({ scores, teamId }: RecommendationsListProps) => {
       <Card>
         <CardContent className="pt-6">
           <p className="text-center text-muted-foreground">
-            {language === 'de' ? 'Lade Empfehlungen...' : 'Loading recommendations...'}
+            {t('recommendations.loading')}
           </p>
         </CardContent>
       </Card>
@@ -152,9 +144,7 @@ const RecommendationsList = ({ scores, teamId }: RecommendationsListProps) => {
         <Card>
           <CardContent className="pt-6">
             <p className="text-center text-muted-foreground">
-              {language === 'de' 
-                ? 'Keine Empfehlungen gefunden. Ihre Scores sind ausgezeichnet!' 
-                : 'No recommendations found. Your scores are excellent!'}
+              {t('recommendations.noRecommendations')}
             </p>
           </CardContent>
         </Card>

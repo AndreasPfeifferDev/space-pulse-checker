@@ -21,7 +21,7 @@ const RecommendationCard = ({
   onFeedback,
   showActionItems = true 
 }: RecommendationCardProps) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedbackNotes, setFeedbackNotes] = useState("");
   const [completedActions, setCompletedActions] = useState<Set<number>>(new Set());
@@ -45,10 +45,10 @@ const RecommendationCard = ({
 
   const getSeverityBadge = () => {
     const severityLabels = {
-      critical: language === 'de' ? 'Kritisch' : 'Critical',
-      high: language === 'de' ? 'Hoch' : 'High',
-      medium: language === 'de' ? 'Mittel' : 'Medium',
-      low: language === 'de' ? 'Niedrig' : 'Low'
+      critical: t('recommendations.severityCritical'),
+      high: t('recommendations.severityHigh'),
+      medium: t('recommendations.severityMedium'),
+      low: t('recommendations.severityLow')
     };
 
     const variants: Record<string, "destructive" | "default" | "secondary" | "outline"> = {
@@ -84,11 +84,11 @@ const RecommendationCard = ({
   };
 
   const dimensionLabels = {
-    satisfaction: language === 'de' ? 'Zufriedenheit' : 'Satisfaction',
-    performance: language === 'de' ? 'Performance' : 'Performance',
-    activity: language === 'de' ? 'Aktivität' : 'Activity',
-    communication: language === 'de' ? 'Kommunikation' : 'Communication',
-    efficiency: language === 'de' ? 'Effizienz' : 'Efficiency'
+    satisfaction: t('sprint.dimensionSatisfaction'),
+    performance: t('sprint.dimensionPerformance'),
+    activity: t('sprint.dimensionActivity'),
+    communication: t('sprint.dimensionCommunication'),
+    efficiency: t('sprint.dimensionEfficiency')
   };
 
   return (
@@ -114,7 +114,7 @@ const RecommendationCard = ({
         {showActionItems && actionItems && actionItems.length > 0 && (
           <div className="space-y-3 pt-4 border-t">
             <h4 className="text-sm font-semibold">
-              {language === 'de' ? 'Aktionspunkte:' : 'Action Items:'}
+              {t('recommendations.actionItems')}:
             </h4>
             <div className="space-y-2">
               {actionItems.map((item, index) => (
@@ -136,7 +136,7 @@ const RecommendationCard = ({
               ))}
             </div>
             <p className="text-xs text-muted-foreground pt-2">
-              {completedActions.size} {language === 'de' ? 'von' : 'of'} {actionItems.length} {language === 'de' ? 'abgeschlossen' : 'completed'}
+              {completedActions.size} {t('recommendations.completedOf')} {actionItems.length}
             </p>
           </div>
         )}
@@ -150,13 +150,13 @@ const RecommendationCard = ({
               size="sm"
               onClick={() => setShowFeedback(true)}
             >
-              {language === 'de' ? 'Feedback geben' : 'Give Feedback'}
+              {t('recommendations.giveFeedback')}
             </Button>
           </div>
         ) : (
           <div className="space-y-3">
             <Textarea
-              placeholder={language === 'de' ? 'Optionale Anmerkungen...' : 'Optional notes...'}
+              placeholder={t('recommendations.feedbackNotesPlaceholder')}
               value={feedbackNotes}
               onChange={(e) => setFeedbackNotes(e.target.value)}
               className="min-h-[80px]"
@@ -170,7 +170,7 @@ const RecommendationCard = ({
                   setFeedbackNotes("");
                 }}
               >
-                {language === 'de' ? 'Abbrechen' : 'Cancel'}
+                {t('common.cancel')}
               </Button>
               <Button
                 variant="outline"
@@ -178,7 +178,7 @@ const RecommendationCard = ({
                 onClick={() => handleFeedback(false)}
               >
                 <ThumbsDown className="h-4 w-4 mr-1" />
-                {language === 'de' ? 'Nicht hilfreich' : 'Not Helpful'}
+                {t('recommendations.notHelpful')}
               </Button>
               <Button
                 variant="default"
@@ -186,7 +186,7 @@ const RecommendationCard = ({
                 onClick={() => handleFeedback(true)}
               >
                 <ThumbsUp className="h-4 w-4 mr-1" />
-                {language === 'de' ? 'Hilfreich' : 'Helpful'}
+                {t('recommendations.helpful')}
               </Button>
             </div>
           </div>

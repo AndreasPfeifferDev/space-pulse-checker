@@ -16,24 +16,23 @@ const RecommendationFilters = ({
   onDimensionChange,
   onSeverityChange
 }: RecommendationFiltersProps) => {
-  const { i18n } = useTranslation();
-  const language = i18n.language as 'de' | 'en';
+  const { t } = useTranslation();
 
   const dimensions = {
-    all: language === 'de' ? 'Alle Dimensionen' : 'All Dimensions',
-    satisfaction: language === 'de' ? 'Zufriedenheit' : 'Satisfaction',
-    performance: language === 'de' ? 'Performance' : 'Performance',
-    activity: language === 'de' ? 'Aktivität' : 'Activity',
-    communication: language === 'de' ? 'Kommunikation' : 'Communication',
-    efficiency: language === 'de' ? 'Effizienz' : 'Efficiency'
+    all: t('recommendations.allDimensions'),
+    satisfaction: t('sprint.dimensionSatisfaction'),
+    performance: t('sprint.dimensionPerformance'),
+    activity: t('sprint.dimensionActivity'),
+    communication: t('sprint.dimensionCommunication'),
+    efficiency: t('sprint.dimensionEfficiency')
   };
 
   const severities = {
-    all: language === 'de' ? 'Alle Prioritäten' : 'All Priorities',
-    critical: language === 'de' ? 'Kritisch' : 'Critical',
-    high: language === 'de' ? 'Hoch' : 'High',
-    medium: language === 'de' ? 'Mittel' : 'Medium',
-    low: language === 'de' ? 'Niedrig' : 'Low'
+    all: t('recommendations.allPriorities'),
+    critical: t('recommendations.severityCritical'),
+    high: t('recommendations.severityHigh'),
+    medium: t('recommendations.severityMedium'),
+    low: t('recommendations.severityLow')
   };
 
   return (
@@ -42,7 +41,7 @@ const RecommendationFilters = ({
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="dimension-filter">
-              {language === 'de' ? 'Dimension filtern' : 'Filter by Dimension'}
+              {t('recommendations.dimension')}
             </Label>
             <Select value={selectedDimension} onValueChange={onDimensionChange}>
               <SelectTrigger id="dimension-filter" className="bg-background">
@@ -60,7 +59,7 @@ const RecommendationFilters = ({
 
           <div className="space-y-2">
             <Label htmlFor="severity-filter">
-              {language === 'de' ? 'Priorität filtern' : 'Filter by Priority'}
+              {t('recommendations.priority')}
             </Label>
             <Select value={selectedSeverity} onValueChange={onSeverityChange}>
               <SelectTrigger id="severity-filter" className="bg-background">
