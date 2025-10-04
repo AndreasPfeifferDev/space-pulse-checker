@@ -10,6 +10,8 @@ import SpaceScoreCard from "@/components/dashboard/SpaceScoreCard";
 import SpaceScoreChart from "@/components/dashboard/SpaceScoreChart";
 import SpaceTrendChart from "@/components/dashboard/SpaceTrendChart";
 import RecommendationsList from "@/components/recommendations/RecommendationsList";
+import ActionItemBoard from "@/components/sprint/ActionItemBoard";
+import CreateActionItemDialog from "@/components/sprint/CreateActionItemDialog";
 import { getUserSpaceScores, getTeamSpaceScores, getTeamScoreTrend, SpaceScores } from "@/lib/spaceCalculations";
 
 interface Stats {
@@ -51,6 +53,7 @@ const Dashboard = () => {
   const [teamSpaceScores, setTeamSpaceScores] = useState<SpaceScores | null>(null);
   const [trendData, setTrendData] = useState<any[]>([]);
   const [teamId, setTeamId] = useState<string | null>(null);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -225,9 +228,10 @@ const Dashboard = () => {
         </div>
 
         <Tabs defaultValue="space" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="space">SPACE Metrics</TabsTrigger>
             <TabsTrigger value="recommendations">Empfehlungen</TabsTrigger>
+            <TabsTrigger value="tasks">Sprint Tasks</TabsTrigger>
             <TabsTrigger value="details">Detail-Metriken</TabsTrigger>
             <TabsTrigger value="trends">Trends</TabsTrigger>
           </TabsList>
@@ -287,6 +291,33 @@ const Dashboard = () => {
                 <CardContent className="pt-6">
                   <p className="text-center text-muted-foreground">
                     Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um personalisierte Empfehlungen zu erhalten.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="tasks" className="space-y-6">
+            {teamId ? (
+              <>
+                <ActionItemBoard 
+                  teamId={teamId} 
+                  onCreateNew={() => setShowCreateDialog(true)}
+                />
+                <CreateActionItemDialog
+                  open={showCreateDialog}
+                  onOpenChange={setShowCreateDialog}
+                  teamId={teamId}
+                  onSuccess={() => {
+                    // Board will reload automatically
+                  }}
+                />
+              </>
+            ) : (
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center text-muted-foreground">
+                    Sie sind keinem Team zugeordnet
                   </p>
                 </CardContent>
               </Card>
