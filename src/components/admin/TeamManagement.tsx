@@ -144,14 +144,14 @@ const TeamManagement = () => {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <CardTitle>Team-Verwaltung</CardTitle>
             <CardDescription>Teams erstellen und verwalten</CardDescription>
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => openDialog()}>
+              <Button onClick={() => openDialog()} className="w-full sm:w-auto">
                 <Plus className="mr-2 h-4 w-4" />
                 Neues Team
               </Button>
@@ -191,28 +191,32 @@ const TeamManagement = () => {
           {teams.map((team) => (
             <div
               key={team.id}
-              className="flex items-center justify-between p-4 border rounded-lg"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border rounded-lg"
             >
-              <div>
+              <div className="flex-1">
                 <h3 className="font-semibold">{team.name}</h3>
                 <p className="text-sm text-muted-foreground">
                   Erstellt am {new Date(team.created_at).toLocaleDateString('de-DE')}
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full sm:w-auto">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => openDialog(team)}
+                  className="flex-1 sm:flex-none"
                 >
-                  <Pencil className="h-4 w-4" />
+                  <Pencil className="h-4 w-4 sm:mr-0" />
+                  <span className="ml-2 sm:hidden">Bearbeiten</span>
                 </Button>
                 <Button
                   variant="destructive"
                   size="sm"
                   onClick={() => handleDelete(team.id)}
+                  className="flex-1 sm:flex-none"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4 sm:mr-0" />
+                  <span className="ml-2 sm:hidden">Löschen</span>
                 </Button>
               </div>
             </div>

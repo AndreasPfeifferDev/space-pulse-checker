@@ -149,7 +149,7 @@ const AnonymousLinks = () => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="flex gap-4 items-end">
+        <div className="flex flex-col sm:flex-row gap-4 sm:items-end">
           <div className="flex-1 space-y-2">
             <Label>Team auswählen</Label>
             <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
@@ -165,7 +165,7 @@ const AnonymousLinks = () => {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={generateLink}>
+          <Button onClick={generateLink} className="w-full sm:w-auto">
             <Plus className="mr-2 h-4 w-4" />
             Link erstellen
           </Button>
@@ -175,9 +175,9 @@ const AnonymousLinks = () => {
           {links.map((link) => (
             <div
               key={link.id}
-              className="flex items-center justify-between p-4 border rounded-lg"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border rounded-lg"
             >
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <h3 className="font-semibold">{(link.teams as any).name}</h3>
                 <p className="text-sm text-muted-foreground font-mono break-all">
                   {window.location.origin}/survey/{link.link_token}
@@ -186,20 +186,24 @@ const AnonymousLinks = () => {
                   Erstellt am {new Date(link.created_at).toLocaleDateString('de-DE')}
                 </p>
               </div>
-              <div className="flex gap-2 ml-4">
+              <div className="flex gap-2 w-full sm:w-auto">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => copyLink(link.link_token)}
+                  className="flex-1 sm:flex-none"
                 >
-                  <Copy className="h-4 w-4" />
+                  <Copy className="h-4 w-4 sm:mr-0" />
+                  <span className="ml-2 sm:hidden">Kopieren</span>
                 </Button>
                 <Button
                   variant="destructive"
                   size="sm"
                   onClick={() => deleteLink(link.id)}
+                  className="flex-1 sm:flex-none"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4 sm:mr-0" />
+                  <span className="ml-2 sm:hidden">Löschen</span>
                 </Button>
               </div>
             </div>

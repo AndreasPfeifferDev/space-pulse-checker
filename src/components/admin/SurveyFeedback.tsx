@@ -162,7 +162,7 @@ const SurveyFeedback = () => {
         <div className="space-y-4 mb-6">
           <div className="flex gap-4 flex-wrap">
             <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-full sm:w-[200px]">
                 <SelectValue placeholder="Team auswählen" />
               </SelectTrigger>
               <SelectContent>
@@ -179,15 +179,16 @@ const SurveyFeedback = () => {
               placeholder="Suche in Kommentaren..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="max-w-xs"
+              className="w-full sm:max-w-xs"
             />
 
             <Button
               variant={showOnlyComments ? "default" : "outline"}
               onClick={() => setShowOnlyComments(!showOnlyComments)}
+              className="w-full sm:w-auto"
             >
               <MessageSquare className="mr-2 h-4 w-4" />
-              Nur mit Kommentaren
+              <span className="whitespace-nowrap">Nur mit Kommentaren</span>
             </Button>
           </div>
           
