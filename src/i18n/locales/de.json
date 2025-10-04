@@ -4,7 +4,9 @@
     "dashboardAnalytics": "Dashboard Analytics",
     "survey": "Umfrage",
     "account": "Account",
-    "admin": "Admin"
+    "admin": "Admin",
+    "darkMode": "Dunkler Modus",
+    "lightMode": "Heller Modus"
   },
   "auth": {
     "title": "SPACE Metrics Tool",

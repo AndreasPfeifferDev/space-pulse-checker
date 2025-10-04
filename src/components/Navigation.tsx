@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -50,13 +51,15 @@ const Navigation = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="icon" className="fixed top-4 left-4 z-50">
-          <Menu className="h-5 w-5" />
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="left" className="w-64">
+    <>
+      <div className="fixed top-4 left-4 z-50 flex gap-2">
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-64">
         <SheetHeader>
           <SheetTitle>SPACE Metrics</SheetTitle>
         </SheetHeader>
@@ -81,7 +84,10 @@ const Navigation = () => {
           })}
         </nav>
       </SheetContent>
-    </Sheet>
+        </Sheet>
+        <ThemeToggle />
+      </div>
+    </>
   );
 };
 
