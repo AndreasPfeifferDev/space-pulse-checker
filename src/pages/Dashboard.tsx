@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SpaceScoreCard from "@/components/dashboard/SpaceScoreCard";
 import SpaceScoreChart from "@/components/dashboard/SpaceScoreChart";
 import SpaceTrendChart from "@/components/dashboard/SpaceTrendChart";
+import RecommendationsList from "@/components/recommendations/RecommendationsList";
 import { getUserSpaceScores, getTeamSpaceScores, getTeamScoreTrend, SpaceScores } from "@/lib/spaceCalculations";
 
 interface Stats {
@@ -224,8 +225,9 @@ const Dashboard = () => {
         </div>
 
         <Tabs defaultValue="space" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="space">SPACE Metrics</TabsTrigger>
+            <TabsTrigger value="recommendations">Empfehlungen</TabsTrigger>
             <TabsTrigger value="details">Detail-Metriken</TabsTrigger>
             <TabsTrigger value="trends">Trends</TabsTrigger>
           </TabsList>
@@ -268,6 +270,23 @@ const Dashboard = () => {
                 <CardContent className="pt-6">
                   <p className="text-center text-muted-foreground">
                     Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um Ihre Scores zu sehen.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="recommendations" className="space-y-6">
+            {teamSpaceScores && teamId ? (
+              <>
+                <h2 className="text-2xl font-semibold">Empfehlungen für Ihr Team</h2>
+                <RecommendationsList scores={teamSpaceScores} teamId={teamId} />
+              </>
+            ) : (
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center text-muted-foreground">
+                    Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um personalisierte Empfehlungen zu erhalten.
                   </p>
                 </CardContent>
               </Card>

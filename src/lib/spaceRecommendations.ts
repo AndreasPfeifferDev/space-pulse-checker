@@ -10,15 +10,18 @@ import { supabase } from "@/integrations/supabase/client";
 export interface SpaceRecommendation {
   id: string;
   dimension: 'satisfaction' | 'performance' | 'activity' | 'communication' | 'efficiency';
-  severity: 'critical' | 'needs_attention' | 'optimization';
+  severity_level: 'critical' | 'high' | 'medium' | 'low';
   scoreRangeMin: number;
   scoreRangeMax: number;
   category: string;
-  title: string;
-  description: string;
-  actionItems: string[];
+  title_de: string;
+  title_en: string;
+  description_de: string;
+  description_en: string;
+  action_items_de: string[];
+  action_items_en: string[];
   priority: number;
-  isActive: boolean;
+  is_active: boolean;
 }
 
 /**
@@ -48,19 +51,22 @@ export async function getRecommendationsForScore(
       return [];
     }
 
-    // Map to SpaceRecommendation interface with language-specific fields
+    // Map to SpaceRecommendation interface
     return data.map(rec => ({
       id: rec.id,
       dimension: rec.dimension as any,
-      severity: rec.severity_level as any,
+      severity_level: rec.severity_level as any,
       scoreRangeMin: rec.score_range_min,
       scoreRangeMax: rec.score_range_max,
       category: rec.category,
-      title: language === 'de' ? rec.title_de : rec.title_en,
-      description: language === 'de' ? rec.description_de : rec.description_en,
-      actionItems: (language === 'de' ? rec.action_items_de : rec.action_items_en) as string[],
+      title_de: rec.title_de,
+      title_en: rec.title_en,
+      description_de: rec.description_de,
+      description_en: rec.description_en,
+      action_items_de: (rec.action_items_de || []) as string[],
+      action_items_en: (rec.action_items_en || []) as string[],
       priority: rec.priority,
-      isActive: rec.is_active
+      is_active: rec.is_active
     }));
   } catch (error) {
     console.error('Error in getRecommendationsForScore:', error);
@@ -77,15 +83,15 @@ export async function getRecommendationsForScores(
     score: number;
   }>,
   language: 'de' | 'en' = 'de'
-): Promise<Record<string, SpaceRecommendation[]>> {
-  const recommendations: Record<string, SpaceRecommendation[]> = {};
+): Promise<SpaceRecommendation[]> {
+  const allRecommendations: SpaceRecommendation[] = [];
 
   for (const { dimension, score } of scores) {
     const recs = await getRecommendationsForScore(dimension, score, language);
-    recommendations[dimension] = recs;
+    allRecommendations.push(...recs);
   }
 
-  return recommendations;
+  return allRecommendations;
 }
 
 /**
@@ -114,15 +120,18 @@ export async function getAllRecommendations(
     return data.map(rec => ({
       id: rec.id,
       dimension: rec.dimension as any,
-      severity: rec.severity_level as any,
+      severity_level: rec.severity_level as any,
       scoreRangeMin: rec.score_range_min,
       scoreRangeMax: rec.score_range_max,
       category: rec.category,
-      title: language === 'de' ? rec.title_de : rec.title_en,
-      description: language === 'de' ? rec.description_de : rec.description_en,
-      actionItems: (language === 'de' ? rec.action_items_de : rec.action_items_en) as string[],
+      title_de: rec.title_de,
+      title_en: rec.title_en,
+      description_de: rec.description_de,
+      description_en: rec.description_en,
+      action_items_de: (rec.action_items_de || []) as string[],
+      action_items_en: (rec.action_items_en || []) as string[],
       priority: rec.priority,
-      isActive: rec.is_active
+      is_active: rec.is_active
     }));
   } catch (error) {
     console.error('Error in getAllRecommendations:', error);
