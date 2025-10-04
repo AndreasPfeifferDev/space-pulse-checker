@@ -59,7 +59,7 @@ const SurveyFeedback = () => {
       const [responsesResult, teamsResult, profilesResult] = await Promise.all([
         supabase
           .from('survey_responses')
-          .select('*, teams(name)')
+          .select('*, teams!fk_survey_responses_team(name)')
           .order('sprint_date', { ascending: false }),
         supabase.from('teams').select('id, name').order('name'),
         supabase.from('profiles').select('id, email'),
