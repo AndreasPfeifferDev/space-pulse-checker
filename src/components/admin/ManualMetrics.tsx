@@ -12,6 +12,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CalendarIcon, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { z } from "zod";
+
+const manualMetricsSchema = z.object({
+  tasksCompleted: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(10000).optional().nullable(),
+  storyPoints: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(10000).optional().nullable(),
+  codeQuality: z.number().int().min(1, { message: "Muss zwischen 1 und 5 sein" }).max(5).optional().nullable(),
+  bugsFixed: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(10000).optional().nullable(),
+  commits: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(100000).optional().nullable(),
+  pullRequests: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(10000).optional().nullable(),
+  codeReviews: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(10000).optional().nullable(),
+  deployments: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(1000).optional().nullable(),
+  notes: z.string().max(5000, { message: "Notizen dürfen maximal 5000 Zeichen enthalten" }).optional(),
+});
 
 interface Team {
   id: string;
@@ -71,6 +84,31 @@ const ManualMetrics = () => {
       toast({
         title: "Fehler",
         description: "Bitte wählen Sie ein Team aus",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate form data with Zod
+    const formData = {
+      tasksCompleted: tasksCompleted ? parseInt(tasksCompleted) : null,
+      storyPoints: storyPoints ? parseInt(storyPoints) : null,
+      codeQuality: codeQuality ? parseInt(codeQuality) : null,
+      bugsFixed: bugsFixed ? parseInt(bugsFixed) : null,
+      commits: commits ? parseInt(commits) : null,
+      pullRequests: pullRequests ? parseInt(pullRequests) : null,
+      codeReviews: codeReviews ? parseInt(codeReviews) : null,
+      deployments: deployments ? parseInt(deployments) : null,
+      notes: notes.trim() || undefined,
+    };
+
+    const validation = manualMetricsSchema.safeParse(formData);
+    
+    if (!validation.success) {
+      const firstError = validation.error.errors[0];
+      toast({
+        title: "Validierungsfehler",
+        description: firstError.message,
         variant: "destructive",
       });
       return;
@@ -300,7 +338,11 @@ const ManualMetrics = () => {
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Zusätzliche Informationen..."
               rows={3}
+              maxLength={5000}
             />
+            <p className="text-xs text-muted-foreground">
+              {notes.length}/5000 Zeichen
+            </p>
           </div>
 
           <Button type="submit" disabled={submitting} className="w-full">

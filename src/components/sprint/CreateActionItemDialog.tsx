@@ -20,6 +20,15 @@ import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { z } from "zod";
+
+const actionItemSchema = z.object({
+  titleDe: z.string().min(1, { message: "Deutscher Titel erforderlich" }).max(200, { message: "Titel zu lang (max 200 Zeichen)" }),
+  titleEn: z.string().min(1, { message: "Englischer Titel erforderlich" }).max(200, { message: "Titel zu lang (max 200 Zeichen)" }),
+  descriptionDe: z.string().max(5000, { message: "Beschreibung zu lang (max 5000 Zeichen)" }).optional(),
+  descriptionEn: z.string().max(5000, { message: "Beschreibung zu lang (max 5000 Zeichen)" }).optional(),
+  estimatedEffort: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(1000).optional().nullable(),
+});
 
 interface CreateActionItemDialogProps {
   open: boolean;
@@ -73,12 +82,22 @@ const CreateActionItemDialog = ({
   };
 
   const handleSubmit = async () => {
-    if (!titleDe || !titleEn) {
+    // Validate form data with Zod
+    const formData = {
+      titleDe,
+      titleEn,
+      descriptionDe,
+      descriptionEn,
+      estimatedEffort: estimatedHours ? parseInt(estimatedHours) : null,
+    };
+
+    const validation = actionItemSchema.safeParse(formData);
+    
+    if (!validation.success) {
+      const firstError = validation.error.errors[0];
       toast({
-        title: language === 'de' ? 'Fehler' : 'Error',
-        description: language === 'de' 
-          ? 'Bitte füllen Sie beide Titel aus' 
-          : 'Please fill in both titles',
+        title: language === 'de' ? 'Validierungsfehler' : 'Validation Error',
+        description: firstError.message,
         variant: 'destructive'
       });
       return;
@@ -179,7 +198,11 @@ const CreateActionItemDialog = ({
                 value={titleDe}
                 onChange={(e) => setTitleDe(e.target.value)}
                 placeholder={language === 'de' ? 'Deutscher Titel' : 'German title'}
+                maxLength={200}
               />
+              <p className="text-xs text-muted-foreground">
+                {titleDe.length}/200
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -191,7 +214,11 @@ const CreateActionItemDialog = ({
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
                 placeholder={language === 'de' ? 'Englischer Titel' : 'English title'}
+                maxLength={200}
               />
+              <p className="text-xs text-muted-foreground">
+                {titleEn.length}/200
+              </p>
             </div>
           </div>
 
@@ -206,7 +233,11 @@ const CreateActionItemDialog = ({
                 onChange={(e) => setDescriptionDe(e.target.value)}
                 placeholder={language === 'de' ? 'Deutsche Beschreibung' : 'German description'}
                 rows={3}
+                maxLength={5000}
               />
+              <p className="text-xs text-muted-foreground">
+                {descriptionDe.length}/5000
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -219,7 +250,11 @@ const CreateActionItemDialog = ({
                 onChange={(e) => setDescriptionEn(e.target.value)}
                 placeholder={language === 'de' ? 'Englische Beschreibung' : 'English description'}
                 rows={3}
+                maxLength={5000}
               />
+              <p className="text-xs text-muted-foreground">
+                {descriptionEn.length}/5000
+              </p>
             </div>
           </div>
 

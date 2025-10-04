@@ -9,6 +9,19 @@ import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Navigation from "@/components/Navigation";
 import { ArrowLeft } from "lucide-react";
+import { z } from "zod";
+
+const surveySchema = z.object({
+  satisfaction: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  wellbeing: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  collaboration: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  communication: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  infoAccess: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  meetingEff: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  workflowEff: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  toolEff: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
+  comments: z.string().max(5000, { message: "Kommentar darf maximal 5000 Zeichen enthalten" }).optional(),
+});
 
 const Survey = () => {
   const { token } = useParams();
@@ -82,10 +95,26 @@ const Survey = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!satisfaction || !wellbeing || !collaboration || !communication || !infoAccess || !meetingEff || !workflowEff || !toolEff) {
+    // Validate form data with Zod
+    const formData = {
+      satisfaction: satisfaction ? parseInt(satisfaction) : 0,
+      wellbeing: wellbeing ? parseInt(wellbeing) : 0,
+      collaboration: collaboration ? parseInt(collaboration) : 0,
+      communication: communication ? parseInt(communication) : 0,
+      infoAccess: infoAccess ? parseInt(infoAccess) : 0,
+      meetingEff: meetingEff ? parseInt(meetingEff) : 0,
+      workflowEff: workflowEff ? parseInt(workflowEff) : 0,
+      toolEff: toolEff ? parseInt(toolEff) : 0,
+      comments: comments.trim(),
+    };
+
+    const validation = surveySchema.safeParse(formData);
+    
+    if (!validation.success) {
+      const firstError = validation.error.errors[0];
       toast({
-        title: "Fehler",
-        description: "Bitte beantworten Sie alle Fragen",
+        title: "Validierungsfehler",
+        description: firstError.message,
         variant: "destructive",
       });
       return;
@@ -306,7 +335,11 @@ const Survey = () => {
                 onChange={(e) => setComments(e.target.value)}
                 placeholder="Teilen Sie uns Ihre Gedanken mit..."
                 rows={4}
+                maxLength={5000}
               />
+              <p className="text-xs text-muted-foreground">
+                {comments.length}/5000 Zeichen
+              </p>
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
