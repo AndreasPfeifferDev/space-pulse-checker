@@ -34,7 +34,7 @@ interface ActionItemBoardProps {
 }
 
 const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardProps) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { toast } = useToast();
   const language = i18n.language as 'de' | 'en';
   
@@ -105,10 +105,8 @@ const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardPro
     } catch (error: any) {
       console.error('Error loading action items:', error);
       toast({
-        title: language === 'de' ? 'Fehler' : 'Error',
-        description: language === 'de' 
-          ? 'Aufgaben konnten nicht geladen werden' 
-          : 'Failed to load action items',
+        title: t('toast.error'),
+        description: t('sprint.toastLoadError'),
         variant: 'destructive'
       });
     } finally {
@@ -140,20 +138,16 @@ const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardPro
       if (error) throw error;
 
       toast({
-        title: language === 'de' ? 'Erfolg' : 'Success',
-        description: language === 'de' 
-          ? 'Status wurde aktualisiert' 
-          : 'Status updated successfully'
+        title: t('toast.success'),
+        description: t('sprint.toastStatusUpdated')
       });
 
       loadItems();
     } catch (error: any) {
       console.error('Error updating status:', error);
       toast({
-        title: language === 'de' ? 'Fehler' : 'Error',
-        description: language === 'de' 
-          ? 'Status konnte nicht aktualisiert werden' 
-          : 'Failed to update status',
+        title: t('toast.error'),
+        description: t('sprint.toastStatusUpdateError'),
         variant: 'destructive'
       });
     }
@@ -165,17 +159,17 @@ const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardPro
 
   const columns = [
     {
-      title: language === 'de' ? 'Offen' : 'To Do',
+      title: t('sprint.columnTodo'),
       items: todoItems,
       status: 'todo' as const
     },
     {
-      title: language === 'de' ? 'In Bearbeitung' : 'In Progress',
+      title: t('sprint.columnInProgress'),
       items: inProgressItems,
       status: 'in_progress' as const
     },
     {
-      title: language === 'de' ? 'Fertig' : 'Done',
+      title: t('sprint.columnDone'),
       items: doneItems,
       status: 'done' as const
     }
@@ -186,7 +180,7 @@ const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardPro
       <Card>
         <CardContent className="pt-6">
           <p className="text-center text-muted-foreground">
-            {language === 'de' ? 'Lädt...' : 'Loading...'}
+            {t('common.loading')}
           </p>
         </CardContent>
       </Card>
@@ -197,12 +191,12 @@ const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardPro
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold">
-          {language === 'de' ? 'Sprint Action Items' : 'Sprint Action Items'}
+          {t('sprint.title')}
         </h3>
         {onCreateNew && (
           <Button onClick={onCreateNew} size="sm">
             <Plus className="h-4 w-4 mr-1" />
-            {language === 'de' ? 'Neue Aufgabe' : 'New Task'}
+            {t('sprint.newTask')}
           </Button>
         )}
       </div>
@@ -219,7 +213,7 @@ const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardPro
             <CardContent className="space-y-3">
               {column.items.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  {language === 'de' ? 'Keine Aufgaben' : 'No tasks'}
+                  {t('sprint.noTasks')}
                 </p>
               ) : (
                 column.items.map((item) => (

@@ -22,12 +22,13 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
 
-const actionItemSchema = z.object({
-  titleDe: z.string().min(1, { message: "Deutscher Titel erforderlich" }).max(200, { message: "Titel zu lang (max 200 Zeichen)" }),
-  titleEn: z.string().min(1, { message: "Englischer Titel erforderlich" }).max(200, { message: "Titel zu lang (max 200 Zeichen)" }),
-  descriptionDe: z.string().max(5000, { message: "Beschreibung zu lang (max 5000 Zeichen)" }).optional(),
-  descriptionEn: z.string().max(5000, { message: "Beschreibung zu lang (max 5000 Zeichen)" }).optional(),
-  estimatedEffort: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(1000).optional().nullable(),
+// Schema will be validated with i18n messages in the component
+const createActionItemSchema = (t: any) => z.object({
+  titleDe: z.string().min(1, { message: t('sprint.validationTitleRequired') }).max(200, { message: t('sprint.validationTitleTooLong') }),
+  titleEn: z.string().min(1, { message: t('sprint.validationTitleRequired') }).max(200, { message: t('sprint.validationTitleTooLong') }),
+  descriptionDe: z.string().max(5000, { message: t('sprint.validationDescriptionTooLong') }).optional(),
+  descriptionEn: z.string().max(5000, { message: t('sprint.validationDescriptionTooLong') }).optional(),
+  estimatedEffort: z.number().int().min(0, { message: t('sprint.validationEffortMin') }).max(1000).optional().nullable(),
 });
 
 interface CreateActionItemDialogProps {
@@ -45,7 +46,7 @@ const CreateActionItemDialog = ({
   sprintDate,
   onSuccess
 }: CreateActionItemDialogProps) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { toast } = useToast();
   const language = i18n.language as 'de' | 'en';
 
@@ -91,12 +92,13 @@ const CreateActionItemDialog = ({
       estimatedEffort: estimatedHours ? parseInt(estimatedHours) : null,
     };
 
+    const actionItemSchema = createActionItemSchema(t);
     const validation = actionItemSchema.safeParse(formData);
     
     if (!validation.success) {
       const firstError = validation.error.errors[0];
       toast({
-        title: language === 'de' ? 'Validierungsfehler' : 'Validation Error',
+        title: t('sprint.validationError'),
         description: firstError.message,
         variant: 'destructive'
       });
@@ -138,10 +140,8 @@ const CreateActionItemDialog = ({
       if (error) throw error;
 
       toast({
-        title: language === 'de' ? 'Erfolg' : 'Success',
-        description: language === 'de' 
-          ? 'Aufgabe wurde erstellt' 
-          : 'Task created successfully'
+        title: t('toast.success'),
+        description: t('sprint.toastCreated')
       });
 
       resetForm();
@@ -150,10 +150,8 @@ const CreateActionItemDialog = ({
     } catch (error: any) {
       console.error('Error creating action item:', error);
       toast({
-        title: language === 'de' ? 'Fehler' : 'Error',
-        description: language === 'de' 
-          ? 'Aufgabe konnte nicht erstellt werden' 
-          : 'Failed to create task',
+        title: t('toast.error'),
+        description: t('sprint.toastCreateError'),
         variant: 'destructive'
       });
     } finally {
@@ -178,12 +176,10 @@ const CreateActionItemDialog = ({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {language === 'de' ? 'Neue Aufgabe erstellen' : 'Create New Task'}
+            {t('sprint.createTitle')}
           </DialogTitle>
           <DialogDescription>
-            {language === 'de' 
-              ? 'Erstellen Sie eine neue Action Item für Ihren Sprint' 
-              : 'Create a new action item for your sprint'}
+            {t('sprint.createDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -191,13 +187,13 @@ const CreateActionItemDialog = ({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="title-de">
-                {language === 'de' ? 'Titel (Deutsch)' : 'Title (German)'} *
+                {t('sprint.titleGerman')} *
               </Label>
               <Input
                 id="title-de"
                 value={titleDe}
                 onChange={(e) => setTitleDe(e.target.value)}
-                placeholder={language === 'de' ? 'Deutscher Titel' : 'German title'}
+                placeholder={t('sprint.titleGerman')}
                 maxLength={200}
               />
               <p className="text-xs text-muted-foreground">
@@ -207,13 +203,13 @@ const CreateActionItemDialog = ({
 
             <div className="space-y-2">
               <Label htmlFor="title-en">
-                {language === 'de' ? 'Titel (Englisch)' : 'Title (English)'} *
+                {t('sprint.titleEnglish')} *
               </Label>
               <Input
                 id="title-en"
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
-                placeholder={language === 'de' ? 'Englischer Titel' : 'English title'}
+                placeholder={t('sprint.titleEnglish')}
                 maxLength={200}
               />
               <p className="text-xs text-muted-foreground">
@@ -225,13 +221,13 @@ const CreateActionItemDialog = ({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="description-de">
-                {language === 'de' ? 'Beschreibung (Deutsch)' : 'Description (German)'}
+                {t('sprint.descriptionGerman')}
               </Label>
               <Textarea
                 id="description-de"
                 value={descriptionDe}
                 onChange={(e) => setDescriptionDe(e.target.value)}
-                placeholder={language === 'de' ? 'Deutsche Beschreibung' : 'German description'}
+                placeholder={t('sprint.descriptionGerman')}
                 rows={3}
                 maxLength={5000}
               />
@@ -242,13 +238,13 @@ const CreateActionItemDialog = ({
 
             <div className="space-y-2">
               <Label htmlFor="description-en">
-                {language === 'de' ? 'Beschreibung (Englisch)' : 'Description (English)'}
+                {t('sprint.descriptionEnglish')}
               </Label>
               <Textarea
                 id="description-en"
                 value={descriptionEn}
                 onChange={(e) => setDescriptionEn(e.target.value)}
-                placeholder={language === 'de' ? 'Englische Beschreibung' : 'English description'}
+                placeholder={t('sprint.descriptionEnglish')}
                 rows={3}
                 maxLength={5000}
               />
@@ -261,38 +257,38 @@ const CreateActionItemDialog = ({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="priority">
-                {language === 'de' ? 'Priorität' : 'Priority'}
+                {t('sprint.priority')}
               </Label>
               <Select value={priority} onValueChange={(value: any) => setPriority(value)}>
                 <SelectTrigger id="priority" className="bg-background">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-popover z-50">
-                  <SelectItem value="low">{language === 'de' ? 'Niedrig' : 'Low'}</SelectItem>
-                  <SelectItem value="medium">{language === 'de' ? 'Mittel' : 'Medium'}</SelectItem>
-                  <SelectItem value="high">{language === 'de' ? 'Hoch' : 'High'}</SelectItem>
+                  <SelectItem value="low">{t('sprint.priorityLow')}</SelectItem>
+                  <SelectItem value="medium">{t('sprint.priorityMedium')}</SelectItem>
+                  <SelectItem value="high">{t('sprint.priorityHigh')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="dimension">
-                {language === 'de' ? 'SPACE Dimension' : 'SPACE Dimension'}
+                {t('sprint.spaceDimension')}
               </Label>
               <Select value={dimension} onValueChange={setDimension}>
                 <SelectTrigger id="dimension" className="bg-background">
-                  <SelectValue placeholder={language === 'de' ? 'Optional' : 'Optional'} />
+                  <SelectValue placeholder={t('sprint.optional')} />
                 </SelectTrigger>
                 <SelectContent className="bg-popover z-50">
                   <SelectItem value="satisfaction">
-                    {language === 'de' ? 'Zufriedenheit' : 'Satisfaction'}
+                    {t('sprint.dimensionSatisfaction')}
                   </SelectItem>
-                  <SelectItem value="performance">Performance</SelectItem>
-                  <SelectItem value="activity">{language === 'de' ? 'Aktivität' : 'Activity'}</SelectItem>
+                  <SelectItem value="performance">{t('sprint.dimensionPerformance')}</SelectItem>
+                  <SelectItem value="activity">{t('sprint.dimensionActivity')}</SelectItem>
                   <SelectItem value="communication">
-                    {language === 'de' ? 'Kommunikation' : 'Communication'}
+                    {t('sprint.dimensionCommunication')}
                   </SelectItem>
-                  <SelectItem value="efficiency">{language === 'de' ? 'Effizienz' : 'Efficiency'}</SelectItem>
+                  <SelectItem value="efficiency">{t('sprint.dimensionEfficiency')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -301,7 +297,7 @@ const CreateActionItemDialog = ({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label>
-                {language === 'de' ? 'Fälligkeitsdatum' : 'Due Date'}
+                {t('sprint.dueDate')}
               </Label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -313,7 +309,7 @@ const CreateActionItemDialog = ({
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dueDate ? format(dueDate, "PPP") : <span>{language === 'de' ? 'Datum wählen' : 'Pick a date'}</span>}
+                    {dueDate ? format(dueDate, "PPP") : <span>{t('sprint.pickDate')}</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0 bg-popover z-50" align="start">
@@ -330,7 +326,7 @@ const CreateActionItemDialog = ({
 
             <div className="space-y-2">
               <Label htmlFor="estimated-hours">
-                {language === 'de' ? 'Geschätzte Stunden' : 'Estimated Hours'}
+                {t('sprint.estimatedHours')}
               </Label>
               <Input
                 id="estimated-hours"
@@ -345,11 +341,11 @@ const CreateActionItemDialog = ({
 
           <div className="space-y-2">
             <Label htmlFor="assigned-to">
-              {language === 'de' ? 'Zuweisen an' : 'Assign to'}
+              {t('sprint.assignTo')}
             </Label>
             <Select value={assignedTo} onValueChange={setAssignedTo}>
               <SelectTrigger id="assigned-to" className="bg-background">
-                <SelectValue placeholder={language === 'de' ? 'Optional' : 'Optional'} />
+                <SelectValue placeholder={t('sprint.optional')} />
               </SelectTrigger>
               <SelectContent className="bg-popover z-50">
                 {teamMembers.map((member) => (
@@ -364,12 +360,12 @@ const CreateActionItemDialog = ({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {language === 'de' ? 'Abbrechen' : 'Cancel'}
+            {t('common.cancel')}
           </Button>
           <Button onClick={handleSubmit} disabled={loading}>
             {loading 
-              ? (language === 'de' ? 'Erstelle...' : 'Creating...') 
-              : (language === 'de' ? 'Erstellen' : 'Create')}
+              ? t('sprint.creating')
+              : t('common.create')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -35,7 +35,7 @@ const ActionItemCard = ({
   item, 
   onStatusChange
 }: ActionItemCardProps) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const language = i18n.language as 'de' | 'en';
   
   const title = language === 'de' ? item.title_de : item.title_en;
@@ -52,9 +52,9 @@ const ActionItemCard = ({
 
   const getStatusBadge = (status: string) => {
     const labels = {
-      todo: language === 'de' ? 'Offen' : 'To Do',
-      in_progress: language === 'de' ? 'In Bearbeitung' : 'In Progress',
-      done: language === 'de' ? 'Fertig' : 'Done'
+      todo: t('sprint.statusTodo'),
+      in_progress: t('sprint.statusInProgress'),
+      done: t('sprint.statusDone')
     };
     
     const variants: Record<string, "default" | "secondary" | "outline"> = {
@@ -72,19 +72,19 @@ const ActionItemCard = ({
 
   const getPriorityLabel = (priority: string) => {
     const labels = {
-      high: language === 'de' ? 'Hoch' : 'High',
-      medium: language === 'de' ? 'Mittel' : 'Medium',
-      low: language === 'de' ? 'Niedrig' : 'Low'
+      high: t('sprint.priorityHigh'),
+      medium: t('sprint.priorityMedium'),
+      low: t('sprint.priorityLow')
     };
     return labels[priority as keyof typeof labels];
   };
 
   const dimensionLabels = {
-    satisfaction: language === 'de' ? 'Zufriedenheit' : 'Satisfaction',
-    performance: language === 'de' ? 'Performance' : 'Performance',
-    activity: language === 'de' ? 'Aktivität' : 'Activity',
-    communication: language === 'de' ? 'Kommunikation' : 'Communication',
-    efficiency: language === 'de' ? 'Effizienz' : 'Efficiency'
+    satisfaction: t('sprint.dimensionSatisfaction'),
+    performance: t('sprint.dimensionPerformance'),
+    activity: t('sprint.dimensionActivity'),
+    communication: t('sprint.dimensionCommunication'),
+    efficiency: t('sprint.dimensionEfficiency')
   };
 
   const formatDate = (dateString: string) => {
@@ -163,7 +163,7 @@ const ActionItemCard = ({
             size="sm"
             onClick={() => handleStatusChange('in_progress')}
           >
-            {language === 'de' ? 'Starten' : 'Start'}
+            {t('sprint.buttonStart')}
           </Button>
         )}
         
@@ -174,7 +174,7 @@ const ActionItemCard = ({
             onClick={() => handleStatusChange('done')}
           >
             <CheckCircle2 className="h-4 w-4 mr-1" />
-            {language === 'de' ? 'Fertigstellen' : 'Complete'}
+            {t('sprint.buttonComplete')}
           </Button>
         )}
 
@@ -184,7 +184,7 @@ const ActionItemCard = ({
             size="sm"
             onClick={() => handleStatusChange('in_progress')}
           >
-            {language === 'de' ? 'Wiedereröffnen' : 'Reopen'}
+            {t('sprint.buttonReopen')}
           </Button>
         )}
       </CardFooter>
