@@ -43,7 +43,7 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-background p-6 pt-20">
       <Navigation />
       <div className="container mx-auto max-w-4xl">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

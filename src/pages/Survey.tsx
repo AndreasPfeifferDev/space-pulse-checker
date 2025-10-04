@@ -194,7 +194,7 @@ const Survey = () => {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4 pt-20">
       <Navigation />
       <Card className="w-full max-w-2xl">
         <CardHeader>

@@ -19,7 +19,7 @@ const Admin = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <LanguageSwitcher />
-      <div className="container mx-auto p-6 max-w-6xl">
+      <div className="container mx-auto p-6 pt-20 max-w-6xl">
       <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <h1 className="text-2xl sm:text-3xl font-bold">{t("admin.title")}</h1>
         <Button variant="outline" onClick={() => navigate("/")} className="w-full sm:w-auto">

@@ -99,7 +99,7 @@ const Account = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <LanguageSwitcher />
-      <div className="container mx-auto p-6 max-w-2xl">
+      <div className="container mx-auto p-6 pt-20 max-w-2xl">
       <div className="mb-6">
         <Button variant="outline" onClick={() => navigate("/")}>
           {t("account.backToHome")}
