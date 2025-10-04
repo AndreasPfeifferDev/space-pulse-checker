@@ -57,6 +57,7 @@ export type Database = {
           commits_count: number | null
           created_at: string
           created_by: string | null
+          deleted_at: string | null
           deployments_count: number | null
           id: string
           notes: string | null
@@ -74,6 +75,7 @@ export type Database = {
           commits_count?: number | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           deployments_count?: number | null
           id?: string
           notes?: string | null
@@ -91,6 +93,7 @@ export type Database = {
           commits_count?: number | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           deployments_count?: number | null
           id?: string
           notes?: string | null
@@ -118,6 +121,8 @@ export type Database = {
           id: string
           invitation_accepted_at: string | null
           invitation_sent_at: string | null
+          organization_id: string | null
+          preferences: Json | null
           team_id: string | null
           updated_at: string
         }
@@ -127,6 +132,8 @@ export type Database = {
           id: string
           invitation_accepted_at?: string | null
           invitation_sent_at?: string | null
+          organization_id?: string | null
+          preferences?: Json | null
           team_id?: string | null
           updated_at?: string
         }
@@ -136,6 +143,8 @@ export type Database = {
           id?: string
           invitation_accepted_at?: string | null
           invitation_sent_at?: string | null
+          organization_id?: string | null
+          preferences?: Json | null
           team_id?: string | null
           updated_at?: string
         }
@@ -149,16 +158,407 @@ export type Database = {
           },
         ]
       }
+      space_recommendation_history: {
+        Row: {
+          feedback_notes: string | null
+          id: string
+          recommendation_id: string | null
+          shown_at: string | null
+          team_id: string | null
+          was_helpful: boolean | null
+        }
+        Insert: {
+          feedback_notes?: string | null
+          id?: string
+          recommendation_id?: string | null
+          shown_at?: string | null
+          team_id?: string | null
+          was_helpful?: boolean | null
+        }
+        Update: {
+          feedback_notes?: string | null
+          id?: string
+          recommendation_id?: string | null
+          shown_at?: string | null
+          team_id?: string | null
+          was_helpful?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_recommendation_history_recommendation_id_fkey"
+            columns: ["recommendation_id"]
+            isOneToOne: false
+            referencedRelation: "space_recommendations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_recommendation_history_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      space_recommendations: {
+        Row: {
+          action_items_de: Json | null
+          action_items_en: Json | null
+          category: string
+          created_at: string | null
+          description_de: string
+          description_en: string
+          dimension: string
+          id: string
+          is_active: boolean | null
+          priority: number | null
+          score_range_max: number
+          score_range_min: number
+          severity_level: string
+          title_de: string
+          title_en: string
+          updated_at: string | null
+        }
+        Insert: {
+          action_items_de?: Json | null
+          action_items_en?: Json | null
+          category: string
+          created_at?: string | null
+          description_de: string
+          description_en: string
+          dimension: string
+          id?: string
+          is_active?: boolean | null
+          priority?: number | null
+          score_range_max: number
+          score_range_min: number
+          severity_level: string
+          title_de: string
+          title_en: string
+          updated_at?: string | null
+        }
+        Update: {
+          action_items_de?: Json | null
+          action_items_en?: Json | null
+          category?: string
+          created_at?: string | null
+          description_de?: string
+          description_en?: string
+          dimension?: string
+          id?: string
+          is_active?: boolean | null
+          priority?: number | null
+          score_range_max?: number
+          score_range_min?: number
+          severity_level?: string
+          title_de?: string
+          title_en?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      sprint_action_item_comments: {
+        Row: {
+          action_item_id: string
+          comment_text: string
+          created_at: string | null
+          id: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          action_item_id: string
+          comment_text: string
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          action_item_id?: string
+          comment_text?: string
+          created_at?: string | null
+          id?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_action_item_comments_action_item_id_fkey"
+            columns: ["action_item_id"]
+            isOneToOne: false
+            referencedRelation: "sprint_action_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_item_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sprint_action_item_reminders: {
+        Row: {
+          action_item_id: string
+          created_at: string | null
+          created_by: string
+          error_message: string | null
+          id: string
+          recipient_id: string
+          reminder_type: string
+          scheduled_for: string
+          sent_at: string | null
+          status: string | null
+        }
+        Insert: {
+          action_item_id: string
+          created_at?: string | null
+          created_by: string
+          error_message?: string | null
+          id?: string
+          recipient_id: string
+          reminder_type: string
+          scheduled_for: string
+          sent_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          action_item_id?: string
+          created_at?: string | null
+          created_by?: string
+          error_message?: string | null
+          id?: string
+          recipient_id?: string
+          reminder_type?: string
+          scheduled_for?: string
+          sent_at?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_action_item_reminders_action_item_id_fkey"
+            columns: ["action_item_id"]
+            isOneToOne: false
+            referencedRelation: "sprint_action_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_item_reminders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_item_reminders_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sprint_action_items: {
+        Row: {
+          actual_effort_hours: number | null
+          assigned_at: string | null
+          assigned_by: string | null
+          assigned_to: string | null
+          completed_at: string | null
+          completed_by: string | null
+          completion_notes: string | null
+          created_at: string | null
+          created_by: string
+          deleted_at: string | null
+          description_de: string | null
+          description_en: string | null
+          due_date: string | null
+          estimated_effort_hours: number | null
+          id: string
+          priority: string | null
+          recommendation_id: string | null
+          space_dimension: string | null
+          space_score: number | null
+          sprint_date: string
+          status: string | null
+          team_id: string
+          title_de: string
+          title_en: string
+          updated_at: string | null
+        }
+        Insert: {
+          actual_effort_hours?: number | null
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_to?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_notes?: string | null
+          created_at?: string | null
+          created_by: string
+          deleted_at?: string | null
+          description_de?: string | null
+          description_en?: string | null
+          due_date?: string | null
+          estimated_effort_hours?: number | null
+          id?: string
+          priority?: string | null
+          recommendation_id?: string | null
+          space_dimension?: string | null
+          space_score?: number | null
+          sprint_date: string
+          status?: string | null
+          team_id: string
+          title_de: string
+          title_en: string
+          updated_at?: string | null
+        }
+        Update: {
+          actual_effort_hours?: number | null
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_to?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          completion_notes?: string | null
+          created_at?: string | null
+          created_by?: string
+          deleted_at?: string | null
+          description_de?: string | null
+          description_en?: string | null
+          due_date?: string | null
+          estimated_effort_hours?: number | null
+          id?: string
+          priority?: string | null
+          recommendation_id?: string | null
+          space_dimension?: string | null
+          space_score?: number | null
+          sprint_date?: string
+          status?: string | null
+          team_id?: string
+          title_de?: string
+          title_en?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_action_items_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_items_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_items_completed_by_fkey"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_items_recommendation_id_fkey"
+            columns: ["recommendation_id"]
+            isOneToOne: false
+            referencedRelation: "space_recommendations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_action_items_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sprint_completions: {
+        Row: {
+          completed_at: string | null
+          completed_by: string | null
+          completed_items: number
+          completion_rate: number | null
+          id: string
+          improvement_percentage: number | null
+          retrospective_notes: string | null
+          space_score_after: Json | null
+          space_score_before: Json | null
+          sprint_date: string
+          team_id: string
+          total_items: number
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_by?: string | null
+          completed_items?: number
+          completion_rate?: number | null
+          id?: string
+          improvement_percentage?: number | null
+          retrospective_notes?: string | null
+          space_score_after?: Json | null
+          space_score_before?: Json | null
+          sprint_date: string
+          team_id: string
+          total_items?: number
+        }
+        Update: {
+          completed_at?: string | null
+          completed_by?: string | null
+          completed_items?: number
+          completion_rate?: number | null
+          id?: string
+          improvement_percentage?: number | null
+          retrospective_notes?: string | null
+          space_score_after?: Json | null
+          space_score_before?: Json | null
+          sprint_date?: string
+          team_id?: string
+          total_items?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_completions_completed_by_fkey"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_completions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       survey_responses: {
         Row: {
           collaboration_quality: number
           comments: string | null
           communication_effectiveness: number | null
           created_at: string
+          deleted_at: string | null
           id: string
           information_accessibility: number | null
           link_token: string | null
           meeting_efficiency: number | null
+          metadata: Json | null
           satisfaction_score: number
           sprint_date: string
           team_id: string
@@ -172,10 +572,12 @@ export type Database = {
           comments?: string | null
           communication_effectiveness?: number | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           information_accessibility?: number | null
           link_token?: string | null
           meeting_efficiency?: number | null
+          metadata?: Json | null
           satisfaction_score: number
           sprint_date?: string
           team_id: string
@@ -189,10 +591,12 @@ export type Database = {
           comments?: string | null
           communication_effectiveness?: number | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           information_accessibility?: number | null
           link_token?: string | null
           meeting_efficiency?: number | null
+          metadata?: Json | null
           satisfaction_score?: number
           sprint_date?: string
           team_id?: string
@@ -240,16 +644,22 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          organization_id: string | null
+          settings: Json | null
         }
         Insert: {
           created_at?: string
           id?: string
           name: string
+          organization_id?: string | null
+          settings?: Json | null
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
+          organization_id?: string | null
+          settings?: Json | null
         }
         Relationships: []
       }
