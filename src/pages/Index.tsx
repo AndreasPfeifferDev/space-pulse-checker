@@ -46,18 +46,18 @@ const Index = () => {
     <div className="min-h-screen bg-background p-6">
       <Navigation />
       <div className="container mx-auto max-w-4xl">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-4xl font-bold">SPACE Metrics Tool</h1>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => navigate("/account")}>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <h1 className="text-2xl sm:text-4xl font-bold">SPACE Metrics Tool</h1>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => navigate("/account")} className="w-full sm:w-auto">
               Account
             </Button>
             {isAdmin && (
-              <Button onClick={() => navigate("/admin")}>
+              <Button onClick={() => navigate("/admin")} className="w-full sm:w-auto">
                 Admin-Verwaltung
               </Button>
             )}
-            <Button variant="destructive" onClick={handleSignOut}>
+            <Button variant="destructive" onClick={handleSignOut} className="w-full sm:w-auto">
               Abmelden
             </Button>
           </div>
