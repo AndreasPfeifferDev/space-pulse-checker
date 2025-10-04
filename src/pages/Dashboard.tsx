@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import Navigation from "@/components/Navigation";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import SpaceScoreCard from "@/components/dashboard/SpaceScoreCard";
+import SpaceScoreChart from "@/components/dashboard/SpaceScoreChart";
+import SpaceTrendChart from "@/components/dashboard/SpaceTrendChart";
+import { getUserSpaceScores, getTeamSpaceScores, getTeamScoreTrend, SpaceScores } from "@/lib/spaceCalculations";
 
 interface Stats {
   satisfaction: number;
@@ -41,6 +46,10 @@ const Dashboard = () => {
   const [performanceStats, setPerformanceStats] = useState<PerformanceStats | null>(null);
   const [activityStats, setActivityStats] = useState<ActivityStats | null>(null);
   const [teamName, setTeamName] = useState<string>("");
+  const [userSpaceScores, setUserSpaceScores] = useState<SpaceScores | null>(null);
+  const [teamSpaceScores, setTeamSpaceScores] = useState<SpaceScores | null>(null);
+  const [trendData, setTrendData] = useState<any[]>([]);
+  const [teamId, setTeamId] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
@@ -71,6 +80,18 @@ const Dashboard = () => {
       }
 
       setTeamName((profile.teams as any)?.name || "");
+      setTeamId(profile.team_id);
+
+      // Load SPACE scores
+      const userScores = await getUserSpaceScores(user.id);
+      setUserSpaceScores(userScores);
+
+      const teamScores = await getTeamSpaceScores(profile.team_id);
+      setTeamSpaceScores(teamScores);
+
+      // Load trend data
+      const trend = await getTeamScoreTrend(profile.team_id);
+      setTrendData(trend);
 
       // Get user's own responses
       const { data: userResponses } = await supabase
@@ -189,18 +210,71 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <div className="container mx-auto p-6 max-w-6xl">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => navigate("/survey")}>
-            Neue Umfrage ausfüllen
-          </Button>
-          <Button variant="outline" onClick={() => navigate("/")}>
-            Zurück
-          </Button>
+      <div className="container mx-auto p-6 max-w-7xl">
+        <div className="mb-6 flex items-center justify-between">
+          <h1 className="text-3xl font-bold">Dashboard</h1>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate("/survey")}>
+              Neue Umfrage ausfüllen
+            </Button>
+            <Button variant="outline" onClick={() => navigate("/")}>
+              Zurück
+            </Button>
+          </div>
         </div>
-      </div>
+
+        <Tabs defaultValue="space" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="space">SPACE Metrics</TabsTrigger>
+            <TabsTrigger value="details">Detail-Metriken</TabsTrigger>
+            <TabsTrigger value="trends">Trends</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="space" className="space-y-6">
+            {userSpaceScores && (
+              <>
+                <h2 className="text-2xl font-semibold">Ihre SPACE Scores</h2>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <SpaceScoreCard dimension={userSpaceScores.satisfaction} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.performance} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.activity} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.communication} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.efficiency} showTrend />
+                </div>
+                <SpaceScoreChart scores={userSpaceScores} title="Ihre SPACE Dimensionen" description="Persönliche Übersicht" />
+              </>
+            )}
+
+            {teamSpaceScores && (
+              <>
+                <h2 className="text-2xl font-semibold mt-8">Team SPACE Scores</h2>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <SpaceScoreCard dimension={teamSpaceScores.satisfaction} showTrend />
+                  <SpaceScoreCard dimension={teamSpaceScores.performance} showTrend />
+                  <SpaceScoreCard dimension={teamSpaceScores.activity} showTrend />
+                  <SpaceScoreCard dimension={teamSpaceScores.communication} showTrend />
+                  <SpaceScoreCard dimension={teamSpaceScores.efficiency} showTrend />
+                </div>
+                <SpaceScoreChart 
+                  scores={teamSpaceScores} 
+                  title={`Team SPACE Dimensionen${teamName ? ` - ${teamName}` : ''}`}
+                  description="Team-Übersicht" 
+                />
+              </>
+            )}
+
+            {!userSpaceScores && !teamSpaceScores && (
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center text-muted-foreground">
+                    Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um Ihre Scores zu sehen.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="details" className="space-y-6">
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
@@ -310,77 +384,205 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 mt-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Performance Metriken</CardTitle>
-            <CardDescription>
-              {teamName ? `Gesamt für ${teamName}` : "Team-Gesamt"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {performanceStats ? (
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Tasks abgeschlossen:</span>
-                  <span className="text-2xl font-bold">{performanceStats.tasksCompleted}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Story Points:</span>
-                  <span className="text-2xl font-bold">{performanceStats.storyPoints}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Code-Qualität:</span>
-                  <span className="text-2xl font-bold">{performanceStats.codeQuality}/5</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Bugs behoben:</span>
-                  <span className="text-2xl font-bold">{performanceStats.bugsFixed}</span>
-                </div>
-              </div>
-            ) : (
-              <p className="text-muted-foreground">
-                Noch keine Performance-Metriken vorhanden
-              </p>
-            )}
-          </CardContent>
-        </Card>
+            <div className="grid gap-6 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Ihre persönlichen Metriken</CardTitle>
+                  <CardDescription>Durchschnitt Ihrer Antworten</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {userStats ? (
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Zufriedenheit:</span>
+                        <span className="text-2xl font-bold">{userStats.satisfaction}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Wohlbefinden:</span>
+                        <span className="text-2xl font-bold">{userStats.wellbeing}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Zusammenarbeit:</span>
+                        <span className="text-2xl font-bold">{userStats.collaboration}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Kommunikation:</span>
+                        <span className="text-2xl font-bold">{userStats.communication}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Info-Zugang:</span>
+                        <span className="text-2xl font-bold">{userStats.infoAccess}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Meeting-Effizienz:</span>
+                        <span className="text-2xl font-bold">{userStats.meetingEff}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Workflow-Effizienz:</span>
+                        <span className="text-2xl font-bold">{userStats.workflowEff}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Tool-Effektivität:</span>
+                        <span className="text-2xl font-bold">{userStats.toolEff}/5</span>
+                      </div>
+                      <div className="text-sm text-muted-foreground mt-4">
+                        Basierend auf {userStats.count} Antwort(en)
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Noch keine Umfragen ausgefüllt
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Activity Metriken</CardTitle>
-            <CardDescription>
-              {teamName ? `Gesamt für ${teamName}` : "Team-Gesamt"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {activityStats ? (
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Commits:</span>
-                  <span className="text-2xl font-bold">{activityStats.commits}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Pull Requests:</span>
-                  <span className="text-2xl font-bold">{activityStats.pullRequests}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Code Reviews:</span>
-                  <span className="text-2xl font-bold">{activityStats.codeReviews}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Deployments:</span>
-                  <span className="text-2xl font-bold">{activityStats.deployments}</span>
-                </div>
-              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Team-Metriken</CardTitle>
+                  <CardDescription>
+                    {teamName ? `Durchschnitt für ${teamName}` : "Team-Durchschnitt"}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {teamStats ? (
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Zufriedenheit:</span>
+                        <span className="text-2xl font-bold">{teamStats.satisfaction}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Wohlbefinden:</span>
+                        <span className="text-2xl font-bold">{teamStats.wellbeing}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Zusammenarbeit:</span>
+                        <span className="text-2xl font-bold">{teamStats.collaboration}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Kommunikation:</span>
+                        <span className="text-2xl font-bold">{teamStats.communication}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Info-Zugang:</span>
+                        <span className="text-2xl font-bold">{teamStats.infoAccess}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Meeting-Effizienz:</span>
+                        <span className="text-2xl font-bold">{teamStats.meetingEff}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Workflow-Effizienz:</span>
+                        <span className="text-2xl font-bold">{teamStats.workflowEff}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Tool-Effektivität:</span>
+                        <span className="text-2xl font-bold">{teamStats.toolEff}/5</span>
+                      </div>
+                      <div className="text-sm text-muted-foreground mt-4">
+                        Basierend auf {teamStats.count} Antwort(en)
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Noch keine Team-Daten vorhanden
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2 mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Performance Metriken</CardTitle>
+                  <CardDescription>
+                    {teamName ? `Gesamt für ${teamName}` : "Team-Gesamt"}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {performanceStats ? (
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Tasks abgeschlossen:</span>
+                        <span className="text-2xl font-bold">{performanceStats.tasksCompleted}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Story Points:</span>
+                        <span className="text-2xl font-bold">{performanceStats.storyPoints}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Code-Qualität:</span>
+                        <span className="text-2xl font-bold">{performanceStats.codeQuality}/5</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Bugs behoben:</span>
+                        <span className="text-2xl font-bold">{performanceStats.bugsFixed}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Noch keine Performance-Metriken vorhanden
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Activity Metriken</CardTitle>
+                  <CardDescription>
+                    {teamName ? `Gesamt für ${teamName}` : "Team-Gesamt"}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {activityStats ? (
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Commits:</span>
+                        <span className="text-2xl font-bold">{activityStats.commits}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Pull Requests:</span>
+                        <span className="text-2xl font-bold">{activityStats.pullRequests}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Code Reviews:</span>
+                        <span className="text-2xl font-bold">{activityStats.codeReviews}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">Deployments:</span>
+                        <span className="text-2xl font-bold">{activityStats.deployments}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Noch keine Activity-Metriken vorhanden
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="trends" className="space-y-6">
+            {trendData.length > 0 ? (
+              <SpaceTrendChart 
+                data={trendData} 
+                title="SPACE Entwicklung über Zeit"
+                description={teamName ? `Trend für ${teamName}` : "Team-Trend"}
+              />
             ) : (
-              <p className="text-muted-foreground">
-                Noch keine Activity-Metriken vorhanden
-              </p>
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center text-muted-foreground">
+                    Noch nicht genügend Daten für Trend-Analyse vorhanden. Füllen Sie mehrere Umfragen über mehrere Sprints aus.
+                  </p>
+                </CardContent>
+              </Card>
             )}
-          </CardContent>
-        </Card>
-      </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

@@ -9,17 +9,50 @@ import { supabase } from "@/integrations/supabase/client";
 
 export interface SpaceDimensionScore {
   dimension: 'satisfaction' | 'performance' | 'activity' | 'communication' | 'efficiency';
+  dimensionName: string;
   score: number;
-  label: string;
+  category: string;
+  color: string;
+  trend?: number;
 }
 
 export interface SpaceScores {
-  satisfaction: number;
-  performance: number;
-  activity: number;
-  communication: number;
-  efficiency: number;
+  satisfaction: SpaceDimensionScore;
+  performance: SpaceDimensionScore;
+  activity: SpaceDimensionScore;
+  communication: SpaceDimensionScore;
+  efficiency: SpaceDimensionScore;
   overall: number;
+}
+
+/**
+ * Get score category and color based on score value
+ */
+export function getScoreCategory(score: number): { category: string; color: string } {
+  if (score >= 80) return { category: 'Exzellent', color: 'hsl(142 76% 36%)' };
+  if (score >= 60) return { category: 'Gut', color: 'hsl(221 83% 53%)' };
+  if (score >= 40) return { category: 'Verbesserungsbedarf', color: 'hsl(39 97% 50%)' };
+  return { category: 'Kritisch', color: 'hsl(0 84% 60%)' };
+}
+
+/**
+ * Create a SpaceDimensionScore object
+ */
+function createDimensionScore(
+  dimension: SpaceDimensionScore['dimension'],
+  dimensionName: string,
+  score: number,
+  trend?: number
+): SpaceDimensionScore {
+  const { category, color } = getScoreCategory(score);
+  return {
+    dimension,
+    dimensionName,
+    score,
+    category,
+    color,
+    trend
+  };
 }
 
 /**
@@ -98,29 +131,28 @@ export function calculateActivityScore(
   // Normalize commits (assume target: 10-20 commits per person per sprint)
   if (commitsCount !== null) {
     const targetCommits = teamSize * 15;
-    const commitsScore = Math.min((commitsCount / targetCommits) * 100, 100);
-    scores.push(commitsScore);
+    const commitScore = Math.min((commitsCount / targetCommits) * 100, 100);
+    scores.push(commitScore);
   }
   
-  // Normalize PRs (assume target: 2-4 PRs per person per sprint)
+  // Normalize pull requests (assume target: 3-5 PRs per person per sprint)
   if (pullRequestsCount !== null) {
-    const targetPRs = teamSize * 3;
+    const targetPRs = teamSize * 4;
     const prScore = Math.min((pullRequestsCount / targetPRs) * 100, 100);
     scores.push(prScore);
   }
   
-  // Normalize code reviews (assume target: 3-5 reviews per person per sprint)
+  // Code reviews (assume target: 5-10 reviews per person per sprint)
   if (codeReviewsCount !== null) {
-    const targetReviews = teamSize * 4;
+    const targetReviews = teamSize * 7;
     const reviewScore = Math.min((codeReviewsCount / targetReviews) * 100, 100);
     scores.push(reviewScore);
   }
   
-  // Normalize deployments (assume target: 5-10 deployments per sprint)
+  // Deployments (assume target: 2-4 deployments per sprint)
   if (deploymentsCount !== null) {
-    const targetDeployments = 7;
-    const deploymentScore = Math.min((deploymentsCount / targetDeployments) * 100, 100);
-    scores.push(deploymentScore);
+    const deployScore = Math.min((deploymentsCount / 3) * 100, 100);
+    scores.push(deployScore);
   }
   
   if (scores.length === 0) return 0;
@@ -186,31 +218,37 @@ export function calculateOverallSpaceScore(scores: Omit<SpaceScores, 'overall'>)
   };
   
   const overall = 
-    scores.satisfaction * weights.satisfaction +
-    scores.performance * weights.performance +
-    scores.activity * weights.activity +
-    scores.communication * weights.communication +
-    scores.efficiency * weights.efficiency;
+    scores.satisfaction.score * weights.satisfaction +
+    scores.performance.score * weights.performance +
+    scores.activity.score * weights.activity +
+    scores.communication.score * weights.communication +
+    scores.efficiency.score * weights.efficiency;
   
   return Math.round(overall);
 }
 
 /**
- * Get SPACE scores for a specific user and sprint
+ * Get SPACE scores for a specific user (latest sprint if no date specified)
  */
 export async function getUserSpaceScores(
   userId: string,
-  sprintDate: string
+  sprintDate?: string
 ): Promise<SpaceScores | null> {
   try {
     // Fetch survey responses
-    const { data: surveyData, error: surveyError } = await supabase
+    let query = supabase
       .from('survey_responses')
       .select('*')
       .eq('user_id', userId)
-      .eq('sprint_date', sprintDate)
       .is('deleted_at', null)
-      .maybeSingle();
+      .order('sprint_date', { ascending: false })
+      .limit(1);
+
+    if (sprintDate) {
+      query = query.eq('sprint_date', sprintDate);
+    }
+
+    const { data: surveyData, error: surveyError } = await query.maybeSingle();
 
     if (surveyError) {
       console.error('Error fetching survey data:', surveyError);
@@ -222,31 +260,30 @@ export async function getUserSpaceScores(
     }
 
     // Calculate dimension scores
-    const satisfaction = calculateSatisfactionScore(
+    const satisfactionScore = calculateSatisfactionScore(
       surveyData.satisfaction_score,
       surveyData.wellbeing_score
     );
 
-    const communication = calculateCommunicationScore(
+    const communicationScore = calculateCommunicationScore(
       surveyData.collaboration_quality,
       surveyData.communication_effectiveness,
       surveyData.information_accessibility
     );
 
-    const efficiency = calculateEfficiencyScore(
+    const efficiencyScore = calculateEfficiencyScore(
       surveyData.workflow_efficiency,
       surveyData.tool_effectiveness,
       surveyData.meeting_efficiency
     );
 
     // For individual users, performance and activity come from team metrics
-    // For now, we'll use placeholder values (0) - these will be calculated at team level
     const scores: Omit<SpaceScores, 'overall'> = {
-      satisfaction,
-      performance: 0,
-      activity: 0,
-      communication,
-      efficiency
+      satisfaction: createDimensionScore('satisfaction', 'Satisfaction & Wellbeing', satisfactionScore),
+      performance: createDimensionScore('performance', 'Performance', 0),
+      activity: createDimensionScore('activity', 'Activity', 0),
+      communication: createDimensionScore('communication', 'Communication & Collaboration', communicationScore),
+      efficiency: createDimensionScore('efficiency', 'Efficiency & Flow', efficiencyScore)
     };
 
     return {
@@ -260,20 +297,39 @@ export async function getUserSpaceScores(
 }
 
 /**
- * Get SPACE scores for a team and sprint
+ * Get SPACE scores for a team (latest sprint if no date specified)
  */
 export async function getTeamSpaceScores(
   teamId: string,
-  sprintDate: string
+  sprintDate?: string
 ): Promise<SpaceScores | null> {
   try {
     // Fetch all survey responses for the team
-    const { data: surveyData, error: surveyError } = await supabase
+    let surveyQuery = supabase
       .from('survey_responses')
       .select('*')
       .eq('team_id', teamId)
-      .eq('sprint_date', sprintDate)
       .is('deleted_at', null);
+
+    if (sprintDate) {
+      surveyQuery = surveyQuery.eq('sprint_date', sprintDate);
+    } else {
+      // Get latest sprint date for the team
+      const { data: latestSprint } = await supabase
+        .from('survey_responses')
+        .select('sprint_date')
+        .eq('team_id', teamId)
+        .is('deleted_at', null)
+        .order('sprint_date', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latestSprint) {
+        surveyQuery = surveyQuery.eq('sprint_date', latestSprint.sprint_date);
+      }
+    }
+
+    const { data: surveyData, error: surveyError } = await surveyQuery;
 
     if (surveyError) {
       console.error('Error fetching team survey data:', surveyError);
@@ -283,6 +339,8 @@ export async function getTeamSpaceScores(
     if (!surveyData || surveyData.length === 0) {
       return null;
     }
+
+    const targetSprintDate = sprintDate || surveyData[0].sprint_date;
 
     // Calculate average survey scores
     const avgSatisfaction = surveyData.reduce((sum, s) => sum + (s.satisfaction_score || 0), 0) / surveyData.length;
@@ -295,63 +353,56 @@ export async function getTeamSpaceScores(
     const avgMeeting = surveyData.reduce((sum, s) => sum + (s.meeting_efficiency || 0), 0) / surveyData.length;
 
     // Fetch manual metrics for the team
-    const { data: metricsData, error: metricsError } = await supabase
+    const { data: metricsData } = await supabase
       .from('manual_metrics')
       .select('*')
       .eq('team_id', teamId)
-      .eq('sprint_date', sprintDate)
-      .is('deleted_at', null)
-      .maybeSingle();
+      .eq('sprint_date', targetSprintDate)
+      .is('deleted_at', null);
 
-    if (metricsError) {
-      console.error('Error fetching team metrics:', metricsError);
+    let totalTasks = 0;
+    let totalPoints = 0;
+    let avgQuality = 0;
+    let totalBugs = 0;
+    let totalCommits = 0;
+    let totalPRs = 0;
+    let totalReviews = 0;
+    let totalDeploys = 0;
+    let qualityCount = 0;
+
+    if (metricsData && metricsData.length > 0) {
+      metricsData.forEach(m => {
+        totalTasks += m.tasks_completed || 0;
+        totalPoints += m.story_points_completed || 0;
+        totalBugs += m.bugs_fixed || 0;
+        totalCommits += m.commits_count || 0;
+        totalPRs += m.pull_requests_count || 0;
+        totalReviews += m.code_reviews_count || 0;
+        totalDeploys += m.deployments_count || 0;
+        if (m.code_quality_score) {
+          avgQuality += m.code_quality_score;
+          qualityCount++;
+        }
+      });
+      
+      if (qualityCount > 0) {
+        avgQuality = avgQuality / qualityCount;
+      }
     }
 
-    // Get team size (number of team members)
-    const { count: teamSize } = await supabase
-      .from('profiles')
-      .select('*', { count: 'exact', head: true })
-      .eq('team_id', teamId);
-
-    const actualTeamSize = teamSize || 5;
-
-    // Calculate dimension scores
-    const satisfaction = calculateSatisfactionScore(avgSatisfaction, avgWellbeing);
-
-    const performance = calculatePerformanceScore(
-      metricsData?.tasks_completed || null,
-      metricsData?.story_points_completed || null,
-      metricsData?.code_quality_score || null,
-      metricsData?.bugs_fixed || null,
-      actualTeamSize
-    );
-
-    const activity = calculateActivityScore(
-      metricsData?.commits_count || null,
-      metricsData?.pull_requests_count || null,
-      metricsData?.code_reviews_count || null,
-      metricsData?.deployments_count || null,
-      actualTeamSize
-    );
-
-    const communication = calculateCommunicationScore(
-      avgCollaboration,
-      avgCommunication,
-      avgInformation
-    );
-
-    const efficiency = calculateEfficiencyScore(
-      avgWorkflow,
-      avgTool,
-      avgMeeting
-    );
+    // Calculate SPACE dimension scores
+    const satisfactionScore = calculateSatisfactionScore(avgSatisfaction, avgWellbeing);
+    const performanceScore = calculatePerformanceScore(totalTasks, totalPoints, avgQuality, totalBugs, surveyData.length);
+    const activityScore = calculateActivityScore(totalCommits, totalPRs, totalReviews, totalDeploys, surveyData.length);
+    const communicationScore = calculateCommunicationScore(avgCollaboration, avgCommunication, avgInformation);
+    const efficiencyScore = calculateEfficiencyScore(avgWorkflow, avgTool, avgMeeting);
 
     const scores: Omit<SpaceScores, 'overall'> = {
-      satisfaction,
-      performance,
-      activity,
-      communication,
-      efficiency
+      satisfaction: createDimensionScore('satisfaction', 'Satisfaction & Wellbeing', satisfactionScore),
+      performance: createDimensionScore('performance', 'Performance', performanceScore),
+      activity: createDimensionScore('activity', 'Activity', activityScore),
+      communication: createDimensionScore('communication', 'Communication & Collaboration', communicationScore),
+      efficiency: createDimensionScore('efficiency', 'Efficiency & Flow', efficiencyScore)
     };
 
     return {
@@ -365,90 +416,48 @@ export async function getTeamSpaceScores(
 }
 
 /**
- * Get score trend for a team over multiple sprints
+ * Get SPACE score trends for a team over multiple sprints
  */
 export async function getTeamScoreTrend(
   teamId: string,
-  numberOfSprints: number = 4
-): Promise<Array<{ sprintDate: string; scores: SpaceScores }>> {
+  limit: number = 6
+): Promise<Array<{ sprint_date: string; satisfaction: number; performance: number; activity: number; communication: number; efficiency: number }>> {
   try {
-    // Fetch unique sprint dates for the team
-    const { data: sprintDates, error } = await supabase
+    // Get last N sprints for the team
+    const { data: sprints } = await supabase
       .from('survey_responses')
       .select('sprint_date')
       .eq('team_id', teamId)
       .is('deleted_at', null)
       .order('sprint_date', { ascending: false })
-      .limit(numberOfSprints);
+      .limit(limit);
 
-    if (error) {
-      console.error('Error fetching sprint dates:', error);
-      return [];
-    }
-
-    if (!sprintDates || sprintDates.length === 0) {
+    if (!sprints || sprints.length === 0) {
       return [];
     }
 
     // Get unique sprint dates
-    const uniqueDates = Array.from(new Set(sprintDates.map(d => d.sprint_date)));
+    const uniqueSprints = [...new Set(sprints.map(s => s.sprint_date))];
 
     // Calculate scores for each sprint
-    const trends = await Promise.all(
-      uniqueDates.map(async (date) => {
-        const scores = await getTeamSpaceScores(teamId, date);
+    const trendData = await Promise.all(
+      uniqueSprints.map(async (sprintDate) => {
+        const scores = await getTeamSpaceScores(teamId, sprintDate);
         return {
-          sprintDate: date,
-          scores: scores || {
-            satisfaction: 0,
-            performance: 0,
-            activity: 0,
-            communication: 0,
-            efficiency: 0,
-            overall: 0
-          }
+          sprint_date: sprintDate,
+          satisfaction: scores?.satisfaction.score || 0,
+          performance: scores?.performance.score || 0,
+          activity: scores?.activity.score || 0,
+          communication: scores?.communication.score || 0,
+          efficiency: scores?.efficiency.score || 0
         };
       })
     );
 
-    return trends;
+    // Sort by date ascending for proper trend display
+    return trendData.sort((a, b) => a.sprint_date.localeCompare(b.sprint_date));
   } catch (error) {
     console.error('Error calculating team score trend:', error);
     return [];
-  }
-}
-
-/**
- * Get score category label and color
- */
-export function getScoreCategory(score: number): {
-  label: string;
-  color: string;
-  severity: 'excellent' | 'good' | 'needs_attention' | 'critical';
-} {
-  if (score >= 80) {
-    return {
-      label: 'Excellent',
-      color: 'text-green-600 dark:text-green-400',
-      severity: 'excellent'
-    };
-  } else if (score >= 60) {
-    return {
-      label: 'Good',
-      color: 'text-lime-600 dark:text-lime-400',
-      severity: 'good'
-    };
-  } else if (score >= 40) {
-    return {
-      label: 'Needs Attention',
-      color: 'text-orange-600 dark:text-orange-400',
-      severity: 'needs_attention'
-    };
-  } else {
-    return {
-      label: 'Critical',
-      color: 'text-red-600 dark:text-red-400',
-      severity: 'critical'
-    };
   }
 }
