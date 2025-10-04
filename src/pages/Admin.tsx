@@ -20,21 +20,21 @@ const Admin = () => {
       <Navigation />
       <LanguageSwitcher />
       <div className="container mx-auto p-6 max-w-6xl">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">{t("admin.title")}</h1>
-        <Button variant="outline" onClick={() => navigate("/")}>
+      <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <h1 className="text-2xl sm:text-3xl font-bold">{t("admin.title")}</h1>
+        <Button variant="outline" onClick={() => navigate("/")} className="w-full sm:w-auto">
           {t("admin.backToHome")}
         </Button>
       </div>
 
       <Tabs defaultValue="teams" className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="teams">{t("admin.teams")}</TabsTrigger>
-          <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>
-          <TabsTrigger value="feedback">{t("admin.feedback")}</TabsTrigger>
-          <TabsTrigger value="links">{t("admin.links")}</TabsTrigger>
-          <TabsTrigger value="metrics">{t("admin.metrics")}</TabsTrigger>
-          <TabsTrigger value="settings">{t("admin.settings")}</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 h-auto">
+          <TabsTrigger value="teams" className="text-xs sm:text-sm">{t("admin.teams")}</TabsTrigger>
+          <TabsTrigger value="users" className="text-xs sm:text-sm">{t("admin.users")}</TabsTrigger>
+          <TabsTrigger value="feedback" className="text-xs sm:text-sm">{t("admin.feedback")}</TabsTrigger>
+          <TabsTrigger value="links" className="text-xs sm:text-sm">{t("admin.links")}</TabsTrigger>
+          <TabsTrigger value="metrics" className="text-xs sm:text-sm">{t("admin.metrics")}</TabsTrigger>
+          <TabsTrigger value="settings" className="text-xs sm:text-sm">{t("admin.settings")}</TabsTrigger>
         </TabsList>
         
         <TabsContent value="teams" className="mt-6">
