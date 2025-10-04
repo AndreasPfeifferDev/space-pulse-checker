@@ -43,7 +43,7 @@ const AnonymousLinks = () => {
       const [linksResult, teamsResult] = await Promise.all([
         supabase
           .from('anonymous_links')
-          .select('*, teams(name)')
+          .select('*, teams!fk_anonymous_links_team(name)')
           .order('created_at', { ascending: false }),
         supabase
           .from('teams')

@@ -61,7 +61,7 @@ const UserManagement = () => {
   const loadData = async () => {
     try {
       const [profilesResult, rolesResult, teamsResult] = await Promise.all([
-        supabase.from('profiles').select('id, email, team_id, invitation_sent_at, invitation_accepted_at, teams(name)'),
+        supabase.from('profiles').select('id, email, team_id, invitation_sent_at, invitation_accepted_at, teams!fk_profiles_team(name)'),
         supabase.from('user_roles').select('user_id, role'),
         supabase.from('teams').select('id, name').order('name'),
       ]);

@@ -47,6 +47,13 @@ export type Database = {
             referencedRelation: "teams"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fk_anonymous_links_team"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
         ]
       }
       manual_metrics: {
@@ -106,6 +113,20 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "fk_manual_metrics_created_by"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_manual_metrics_team"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "manual_metrics_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: false
@@ -150,6 +171,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "fk_profiles_team"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "profiles_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: false
@@ -184,6 +212,20 @@ export type Database = {
           was_helpful?: boolean | null
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_recommendation_history_recommendation"
+            columns: ["recommendation_id"]
+            isOneToOne: false
+            referencedRelation: "space_recommendations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_recommendation_history_team"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "space_recommendation_history_recommendation_id_fkey"
             columns: ["recommendation_id"]
@@ -284,6 +326,20 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "fk_comments_action_item"
+            columns: ["action_item_id"]
+            isOneToOne: false
+            referencedRelation: "sprint_action_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_comments_user"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "sprint_action_item_comments_action_item_id_fkey"
             columns: ["action_item_id"]
             isOneToOne: false
@@ -337,6 +393,27 @@ export type Database = {
           status?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_reminders_action_item"
+            columns: ["action_item_id"]
+            isOneToOne: false
+            referencedRelation: "sprint_action_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_reminders_created_by"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_reminders_recipient"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sprint_action_item_reminders_action_item_id_fkey"
             columns: ["action_item_id"]
@@ -444,6 +521,48 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "fk_sprint_action_items_assigned_by"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_sprint_action_items_assigned_to"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_sprint_action_items_completed_by"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_sprint_action_items_created_by"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_sprint_action_items_recommendation"
+            columns: ["recommendation_id"]
+            isOneToOne: false
+            referencedRelation: "space_recommendations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_sprint_action_items_team"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "sprint_action_items_assigned_by_fkey"
             columns: ["assigned_by"]
             isOneToOne: false
@@ -532,6 +651,20 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "fk_sprint_completions_completed_by"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_sprint_completions_team"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "sprint_completions_completed_by_fkey"
             columns: ["completed_by"]
             isOneToOne: false
@@ -606,6 +739,20 @@ export type Database = {
           workflow_efficiency?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_survey_responses_team"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_survey_responses_user"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "survey_responses_team_id_fkey"
             columns: ["team_id"]

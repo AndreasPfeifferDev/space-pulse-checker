@@ -29,17 +29,11 @@ interface ActionItem {
 interface ActionItemCardProps {
   item: ActionItem;
   onStatusChange?: (itemId: string, newStatus: ActionItem['status']) => void;
-  onAssign?: (itemId: string) => void;
-  onViewComments?: (itemId: string) => void;
-  onEdit?: (itemId: string) => void;
 }
 
 const ActionItemCard = ({ 
   item, 
-  onStatusChange, 
-  onAssign,
-  onViewComments,
-  onEdit 
+  onStatusChange
 }: ActionItemCardProps) => {
   const { i18n } = useTranslation();
   const language = i18n.language as 'de' | 'en';
@@ -154,7 +148,7 @@ const ActionItemCard = ({
           )}
 
           {item.comment_count !== undefined && item.comment_count > 0 && (
-            <div className="flex items-center gap-1 cursor-pointer hover:text-foreground" onClick={() => onViewComments?.(item.id)}>
+            <div className="flex items-center gap-1">
               <MessageSquare className="h-3 w-3" />
               <span>{item.comment_count}</span>
             </div>
