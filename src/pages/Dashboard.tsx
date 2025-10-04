@@ -215,25 +215,25 @@ const Dashboard = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto p-6 pt-20 max-w-7xl">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Dashboard</h1>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => navigate("/survey")}>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <h1 className="text-2xl sm:text-3xl font-bold">Dashboard</h1>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => navigate("/survey")} className="w-full sm:w-auto">
               Neue Umfrage ausfüllen
             </Button>
-            <Button variant="outline" onClick={() => navigate("/")}>
+            <Button variant="outline" onClick={() => navigate("/")} className="w-full sm:w-auto">
               Zurück
             </Button>
           </div>
         </div>
 
         <Tabs defaultValue="space" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="space">SPACE Metrics</TabsTrigger>
-            <TabsTrigger value="recommendations">Empfehlungen</TabsTrigger>
-            <TabsTrigger value="tasks">Sprint Tasks</TabsTrigger>
-            <TabsTrigger value="details">Detail-Metriken</TabsTrigger>
-            <TabsTrigger value="trends">Trends</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            <TabsTrigger value="space" className="text-xs sm:text-sm">SPACE Metrics</TabsTrigger>
+            <TabsTrigger value="recommendations" className="text-xs sm:text-sm">Empfehlungen</TabsTrigger>
+            <TabsTrigger value="tasks" className="text-xs sm:text-sm">Sprint Tasks</TabsTrigger>
+            <TabsTrigger value="details" className="text-xs sm:text-sm">Detail-Metriken</TabsTrigger>
+            <TabsTrigger value="trends" className="text-xs sm:text-sm">Trends</TabsTrigger>
           </TabsList>
 
           <TabsContent value="space" className="space-y-6">
