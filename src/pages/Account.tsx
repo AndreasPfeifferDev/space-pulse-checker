@@ -29,9 +29,9 @@ const Account = () => {
         // Fetch team information
         const { data: profile } = await supabase
           .from('profiles')
-          .select('team_id, teams(name)')
+          .select('team_id, teams!fk_profiles_team(name)')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
         
         if (profile?.teams) {
           setTeamName((profile.teams as any).name);
