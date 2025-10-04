@@ -7,6 +7,7 @@ import UserManagement from "@/components/admin/UserManagement";
 import SystemSettings from "@/components/admin/SystemSettings";
 import AnonymousLinks from "@/components/admin/AnonymousLinks";
 import ManualMetrics from "@/components/admin/ManualMetrics";
+import SurveyFeedback from "@/components/admin/SurveyFeedback";
 import Navigation from "@/components/Navigation";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
@@ -27,9 +28,10 @@ const Admin = () => {
       </div>
 
       <Tabs defaultValue="teams" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="teams">{t("admin.teams")}</TabsTrigger>
           <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>
+          <TabsTrigger value="feedback">{t("admin.feedback")}</TabsTrigger>
           <TabsTrigger value="links">{t("admin.links")}</TabsTrigger>
           <TabsTrigger value="metrics">{t("admin.metrics")}</TabsTrigger>
           <TabsTrigger value="settings">{t("admin.settings")}</TabsTrigger>
@@ -41,6 +43,10 @@ const Admin = () => {
         
         <TabsContent value="users" className="mt-6">
           <UserManagement />
+        </TabsContent>
+        
+        <TabsContent value="feedback" className="mt-6">
+          <SurveyFeedback />
         </TabsContent>
         
         <TabsContent value="links" className="mt-6">
