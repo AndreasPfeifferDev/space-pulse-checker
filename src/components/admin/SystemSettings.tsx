@@ -5,12 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 
 const SystemSettings = () => {
   const [sprintLength, setSprintLength] = useState("14");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     loadSettings();
@@ -30,8 +32,8 @@ const SystemSettings = () => {
       }
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: "Einstellungen konnten nicht geladen werden",
+        title: t('toast.error'),
+        description: "Could not load settings",
         variant: "destructive",
       });
     } finally {
@@ -43,8 +45,8 @@ const SystemSettings = () => {
     const days = parseInt(sprintLength);
     if (isNaN(days) || days < 1 || days > 90) {
       toast({
-        title: "Fehler",
-        description: "Bitte geben Sie eine Zahl zwischen 1 und 90 ein",
+        title: t('toast.error'),
+        description: "Please enter a number between 1 and 90",
         variant: "destructive",
       });
       return;
@@ -60,12 +62,12 @@ const SystemSettings = () => {
       if (error) throw error;
 
       toast({
-        title: "Erfolg",
-        description: "Einstellungen wurden gespeichert",
+        title: t('toast.success'),
+        description: "Settings have been saved",
       });
     } catch (error: any) {
       toast({
-        title: "Fehler",
+        title: t('toast.error'),
         description: error.message,
         variant: "destructive",
       });
@@ -75,18 +77,18 @@ const SystemSettings = () => {
   };
 
   if (loading) {
-    return <div>Lädt...</div>;
+    return <div>{t('common.loading')}</div>;
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>System-Einstellungen</CardTitle>
-        <CardDescription>Globale Konfiguration des SPACE Metrics Tools</CardDescription>
+        <CardTitle>{t('admin.settings')}</CardTitle>
+        <CardDescription>Global configuration of SPACE Metrics Tool</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="sprint-length">Sprint-Länge (Tage)</Label>
+          <Label htmlFor="sprint-length">Sprint Length (Days)</Label>
           <Input
             id="sprint-length"
             type="number"
@@ -96,12 +98,12 @@ const SystemSettings = () => {
             onChange={(e) => setSprintLength(e.target.value)}
           />
           <p className="text-sm text-muted-foreground">
-            Standard: 14 Tage (2 Wochen). Diese Einstellung beeinflusst die Berechnung
-            der Metriken und den E-Mail-Reminder-Rhythmus.
+            Default: 14 days (2 weeks). This setting affects metric calculations
+            and email reminder frequency.
           </p>
         </div>
         <Button onClick={handleSave} disabled={saving}>
-          {saving ? "Wird gespeichert..." : "Speichern"}
+          {saving ? t('common.loading') : t('common.save')}
         </Button>
       </CardContent>
     </Card>

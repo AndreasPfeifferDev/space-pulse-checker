@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import {
   Select,
   SelectContent,
@@ -49,6 +50,7 @@ const SurveyFeedback = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [showOnlyComments, setShowOnlyComments] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     loadData();
@@ -101,11 +103,11 @@ const SurveyFeedback = () => {
   });
 
   const exportToCSV = () => {
-    const headers = ["Datum", "Team", "Benutzer", "Zufriedenheit", "Wohlbefinden", "Kollaboration", "Kommentar"];
+    const headers = [t('admin.surveyFeedback.table.date'), t('admin.surveyFeedback.table.team'), t('admin.surveyFeedback.table.user'), t('admin.surveyFeedback.table.satisfaction'), t('admin.surveyFeedback.table.wellbeing'), t('admin.surveyFeedback.table.collaboration'), t('admin.surveyFeedback.table.comments')];
     const csvData = filteredResponses.map((r: any) => [
       new Date(r.sprint_date).toLocaleDateString('de-DE'),
-      r.teams?.name || "Unbekannt",
-      r.profile_email || "Anonym",
+      r.teams?.name || t('admin.surveyFeedback.noData'),
+      r.profile_email || t('admin.surveyFeedback.anonymous'),
       r.satisfaction_score,
       r.wellbeing_score,
       r.collaboration_quality,
@@ -128,8 +130,8 @@ const SurveyFeedback = () => {
     document.body.removeChild(link);
 
     toast({
-      title: "Erfolg",
-      description: "CSV-Export wurde heruntergeladen",
+      title: t('admin.surveyFeedback.toast.exportSuccessTitle'),
+      description: t('admin.surveyFeedback.toast.exportSuccessDescription'),
     });
   };
 
@@ -141,7 +143,7 @@ const SurveyFeedback = () => {
   };
 
   if (loading) {
-    return <div>Lädt...</div>;
+    return <div>{t('common.loading')}</div>;
   }
 
   return (
@@ -149,12 +151,12 @@ const SurveyFeedback = () => {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Umfrage-Feedback</CardTitle>
-            <CardDescription>Kommentare und Rückmeldungen aus den Umfragen</CardDescription>
+            <CardTitle>{t('admin.surveyFeedback.title')}</CardTitle>
+            <CardDescription>{t('admin.surveyFeedback.description')}</CardDescription>
           </div>
           <Button onClick={exportToCSV} variant="outline">
             <Download className="mr-2 h-4 w-4" />
-            CSV Export
+            {t('admin.surveyFeedback.exportCSV')}
           </Button>
         </div>
       </CardHeader>
@@ -163,10 +165,10 @@ const SurveyFeedback = () => {
           <div className="flex gap-4 flex-wrap">
             <Select value={selectedTeam} onValueChange={setSelectedTeam}>
               <SelectTrigger className="w-full sm:w-[200px]">
-                <SelectValue placeholder="Team auswählen" />
+                <SelectValue placeholder={t('admin.surveyFeedback.selectTeam')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Alle Teams</SelectItem>
+                <SelectItem value="all">{t('admin.surveyFeedback.allTeams')}</SelectItem>
                 {teams.map((team) => (
                   <SelectItem key={team.id} value={team.id}>
                     {team.name}
@@ -176,7 +178,7 @@ const SurveyFeedback = () => {
             </Select>
 
             <Input
-              placeholder="Suche in Kommentaren..."
+              placeholder={t('admin.surveyFeedback.search')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full sm:max-w-xs"
@@ -188,7 +190,7 @@ const SurveyFeedback = () => {
               className="w-full sm:w-auto"
             >
               <MessageSquare className="mr-2 h-4 w-4" />
-              <span className="whitespace-nowrap">Nur mit Kommentaren</span>
+              <span className="whitespace-nowrap">{t('admin.surveyFeedback.commentsOnly')}</span>
             </Button>
           </div>
           
@@ -201,11 +203,11 @@ const SurveyFeedback = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Datum</TableHead>
-                <TableHead>Team</TableHead>
-                <TableHead>Benutzer</TableHead>
+                <TableHead>{t('admin.surveyFeedback.table.date')}</TableHead>
+                <TableHead>{t('admin.surveyFeedback.table.team')}</TableHead>
+                <TableHead>{t('admin.surveyFeedback.table.user')}</TableHead>
                 <TableHead>Scores</TableHead>
-                <TableHead>Kommentar</TableHead>
+                <TableHead>{t('admin.surveyFeedback.table.comments')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -237,7 +239,7 @@ const SurveyFeedback = () => {
                     {response.comments ? (
                       <p className="text-sm">{response.comments}</p>
                     ) : (
-                      <span className="text-muted-foreground italic text-sm">Kein Kommentar</span>
+                      <span className="text-muted-foreground italic text-sm">{t('admin.surveyFeedback.noComments')}</span>
                     )}
                   </TableCell>
                 </TableRow>
@@ -245,7 +247,7 @@ const SurveyFeedback = () => {
               {filteredResponses.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                    Keine Einträge gefunden
+                    {t('admin.surveyFeedback.noData')}
                   </TableCell>
                 </TableRow>
               )}
