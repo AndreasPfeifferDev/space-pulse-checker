@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useTranslation } from "react-i18next";
 import { User, Session } from "@supabase/supabase-js";
 
 interface ProtectedRouteProps {
@@ -9,6 +10,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps) => {
+  const { t } = useTranslation();
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -65,7 +67,7 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg">Lädt...</div>
+        <div className="text-lg">{t('protected.loading')}</div>
       </div>
     );
   }
@@ -78,8 +80,8 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Zugriff verweigert</h1>
-          <p className="text-muted-foreground">Sie benötigen Admin-Rechte für diese Seite.</p>
+          <h1 className="text-2xl font-bold mb-2">Access Denied</h1>
+          <p className="text-muted-foreground">{t('protected.adminRequired')}</p>
         </div>
       </div>
     );

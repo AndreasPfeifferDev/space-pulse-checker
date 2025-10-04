@@ -38,6 +38,98 @@
     "error": "Error",
     "success": "Success"
   },
+  "index": {
+    "title": "SPACE Metrics Tool",
+    "account": "Account",
+    "adminPanel": "Admin Panel",
+    "signOut": "Sign Out",
+    "dashboardCard": {
+      "title": "Dashboard",
+      "description": "Your personal and team metrics",
+      "content": "View all SPACE metrics: Satisfaction, Performance, Activity, Communication, Efficiency"
+    },
+    "surveyCard": {
+      "title": "Fill Survey",
+      "description": "Share your current assessment",
+      "content": "Rate Satisfaction, Well-Being, Collaboration, Communication & Efficiency"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "newSurvey": "Fill New Survey",
+    "back": "Back",
+    "tabs": {
+      "space": "SPACE Metrics",
+      "recommendations": "Recommendations",
+      "tasks": "Sprint Tasks",
+      "details": "Detailed Metrics",
+      "trends": "Trends"
+    },
+    "userScores": "Your SPACE Scores",
+    "teamScores": "Team SPACE Scores",
+    "userDimensions": "Your SPACE Dimensions",
+    "teamDimensions": "Team SPACE Dimensions",
+    "personalOverview": "Personal Overview",
+    "teamOverview": "Team Overview",
+    "noMetricsYet": "No SPACE metrics available yet. Fill out a survey to see your scores.",
+    "recommendationsTitle": "Recommendations for Your Team",
+    "noRecommendations": "No SPACE metrics available yet. Fill out a survey to get personalized recommendations.",
+    "noTeamAssigned": "You are not assigned to a team",
+    "personalMetrics": "Your Personal Metrics",
+    "averageYourResponses": "Average of Your Responses",
+    "teamMetrics": "Team Metrics",
+    "averageForTeam": "Average for {{teamName}}",
+    "teamAverage": "Team Average",
+    "noSurveysFilled": "No surveys filled yet",
+    "noTeamData": "No team data available yet",
+    "basedOnResponses": "Based on {{count}} response(s)",
+    "metrics": {
+      "satisfaction": "Satisfaction",
+      "wellbeing": "Well-Being",
+      "collaboration": "Collaboration",
+      "communication": "Communication",
+      "infoAccess": "Information Access",
+      "meetingEff": "Meeting Efficiency",
+      "workflowEff": "Workflow Efficiency",
+      "toolEff": "Tool Effectiveness"
+    },
+    "toast": {
+      "noTeamTitle": "Notice",
+      "noTeamDescription": "You are not assigned to a team",
+      "errorTitle": "Error",
+      "errorDescription": "Could not load data"
+    }
+  },
+  "survey": {
+    "title": "SPACE Metrics Survey",
+    "teamLabel": "Team: {{teamName}}",
+    "description": "Your responses help us improve team productivity",
+    "questions": {
+      "satisfaction": "How satisfied are you with your work? (Satisfaction)",
+      "wellbeing": "How do you rate your well-being? (Well-Being)",
+      "collaboration": "How do you rate the collaboration in your team? (Collaboration)",
+      "communication": "How effective is the communication in your team? (Communication)",
+      "infoAccess": "How well do you have access to the information you need? (Information Access)",
+      "meetingEff": "How efficient are the meetings in your team? (Meeting Efficiency)",
+      "workflowEff": "How efficient is your workflow? (Workflow Efficiency)",
+      "toolEff": "How effective are the tools you use? (Tool Effectiveness)",
+      "comments": "Additional Comments (optional)"
+    },
+    "commentsPlaceholder": "Your comments...",
+    "submitting": "Submitting...",
+    "submitButton": "Submit Survey",
+    "validation": {
+      "required": "Please select a rating",
+      "commentsMaxLength": "Comment must not exceed 5000 characters"
+    },
+    "toast": {
+      "invalidLinkTitle": "Error",
+      "invalidLinkDescription": "This link is invalid or expired",
+      "successTitle": "Success",
+      "successDescription": "Thank you for your participation!",
+      "errorTitle": "Error"
+    }
+  },
   "admin": {
     "title": "Admin Management",
     "backToHome": "Back to Home",
@@ -63,7 +155,134 @@
     "acceptedAt": "Accepted At",
     "actions": "Actions",
     "selectRole": "Select Role",
-    "selectTeam": "Select Team (Optional)"
+    "selectTeam": "Select Team (Optional)",
+    "teamManagement": {
+      "title": "Team Management",
+      "description": "Manage teams and their members",
+      "createTeam": "Create Team",
+      "editTeam": "Edit Team",
+      "deleteTeam": "Delete Team",
+      "teamName": "Team Name",
+      "teamNamePlaceholder": "Enter team name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "confirmDelete": "Are you sure?",
+      "confirmDeleteDescription": "Do you really want to delete this team?",
+      "toast": {
+        "errorLoadTitle": "Error",
+        "errorLoadDescription": "Could not load teams",
+        "errorNameTitle": "Error",
+        "errorNameDescription": "Please enter a team name",
+        "successUpdateTitle": "Success",
+        "successUpdateDescription": "Team has been updated",
+        "successCreateTitle": "Success",
+        "successCreateDescription": "Team has been created",
+        "errorSaveTitle": "Error",
+        "errorSaveDescription": "Could not save team",
+        "successDeleteTitle": "Success",
+        "successDeleteDescription": "Team has been deleted",
+        "errorDeleteTitle": "Error",
+        "errorDeleteDescription": "Could not delete team"
+      }
+    },
+    "links": {
+      "title": "Anonymous Survey Links",
+      "description": "Create anonymous links for team members to participate in surveys",
+      "selectTeam": "Select Team",
+      "selectTeamPlaceholder": "Select team",
+      "createLink": "Create Link",
+      "creating": "Creating...",
+      "generatedLinks": "Generated Links",
+      "copyLink": "Copy Link",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "active": "Active",
+      "inactive": "Inactive",
+      "toast": {
+        "errorLoadTitle": "Error",
+        "errorLoadDescription": "Could not load links",
+        "errorNoTeamTitle": "Error",
+        "errorNoTeamDescription": "Please select a team",
+        "successCreateTitle": "Success",
+        "successCreateDescription": "Link has been created",
+        "errorCreateTitle": "Error",
+        "errorCreateDescription": "Could not create link",
+        "copiedTitle": "Copied",
+        "copiedDescription": "Link copied to clipboard",
+        "successUpdateTitle": "Success",
+        "successUpdateDescription": "Link status has been updated",
+        "errorUpdateTitle": "Error",
+        "errorUpdateDescription": "Could not update link status"
+      }
+    },
+    "metricsManagement": {
+      "title": "Manual Metrics Entry",
+      "description": "Capture performance and activity metrics for your team",
+      "selectTeam": "Select Team",
+      "selectTeamPlaceholder": "Select team",
+      "sprintDate": "Sprint Date",
+      "performanceMetrics": "Performance Metrics",
+      "tasksCompleted": "Tasks Completed",
+      "storyPoints": "Story Points",
+      "codeQuality": "Code Quality (1-10)",
+      "bugsFixed": "Bugs Fixed",
+      "activityMetrics": "Activity Metrics",
+      "commits": "Commits",
+      "pullRequests": "Pull Requests",
+      "codeReviews": "Code Reviews",
+      "deployments": "Deployments",
+      "save": "Save Metrics",
+      "saving": "Saving...",
+      "toast": {
+        "errorLoadTitle": "Error",
+        "errorLoadDescription": "Could not load teams",
+        "errorNoTeamTitle": "Error",
+        "errorNoTeamDescription": "Please select a team",
+        "successTitle": "Success",
+        "successDescription": "Metrics have been saved",
+        "errorTitle": "Error",
+        "errorDescription": "Could not save metrics"
+      }
+    },
+    "surveyFeedback": {
+      "title": "Survey Feedback",
+      "description": "Responses and comments from surveys",
+      "exportCSV": "Export CSV",
+      "exporting": "Exporting...",
+      "selectTeam": "Select Team",
+      "allTeams": "All Teams",
+      "search": "Search...",
+      "commentsOnly": "With Comments Only",
+      "table": {
+        "date": "Date",
+        "team": "Team",
+        "user": "User",
+        "satisfaction": "Satisfaction",
+        "wellbeing": "Well-Being",
+        "collaboration": "Collaboration",
+        "communication": "Communication",
+        "infoAccess": "Info Access",
+        "meetingEff": "Meeting Efficiency",
+        "workflowEff": "Workflow Efficiency",
+        "toolEff": "Tool Effectiveness",
+        "comments": "Comments"
+      },
+      "anonymous": "Anonymous",
+      "noComments": "No comments",
+      "noData": "No data available",
+      "toast": {
+        "errorTitle": "Error",
+        "errorDescription": "Could not load feedback data",
+        "exportSuccessTitle": "Success",
+        "exportSuccessDescription": "CSV has been downloaded"
+      }
+    }
+  },
+  "protected": {
+    "loading": "Loading...",
+    "adminRequired": "You need admin rights to access this page."
   },
   "common": {
     "back": "Back",
@@ -71,6 +290,14 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "toast": {
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Notice"
   }
 }

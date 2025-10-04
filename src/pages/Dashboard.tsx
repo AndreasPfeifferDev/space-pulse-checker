@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import Navigation from "@/components/Navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SpaceScoreCard from "@/components/dashboard/SpaceScoreCard";
@@ -43,6 +44,7 @@ interface ActivityStats {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [userStats, setUserStats] = useState<Stats | null>(null);
   const [teamStats, setTeamStats] = useState<Stats | null>(null);
@@ -76,8 +78,8 @@ const Dashboard = () => {
 
       if (!profile?.team_id) {
         toast({
-          title: "Hinweis",
-          description: "Sie sind keinem Team zugeordnet",
+          title: t('dashboard.toast.noTeamTitle'),
+          description: t('dashboard.toast.noTeamDescription'),
         });
         setLoading(false);
         return;
@@ -194,8 +196,8 @@ const Dashboard = () => {
       }
     } catch (error: any) {
       toast({
-        title: "Fehler",
-        description: "Daten konnten nicht geladen werden",
+        title: t('dashboard.toast.errorTitle'),
+        description: t('dashboard.toast.errorDescription'),
         variant: "destructive",
       });
     } finally {
@@ -206,7 +208,7 @@ const Dashboard = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg">Lädt...</div>
+        <div className="text-lg">{t('common.loading')}</div>
       </div>
     );
   }
@@ -216,30 +218,30 @@ const Dashboard = () => {
       <Navigation />
       <div className="container mx-auto p-6 pt-20 max-w-7xl">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h1 className="text-2xl sm:text-3xl font-bold">Dashboard</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">{t('dashboard.title')}</h1>
           <div className="flex flex-col sm:flex-row gap-2">
             <Button variant="outline" onClick={() => navigate("/survey")} className="w-full sm:w-auto">
-              Neue Umfrage ausfüllen
+              {t('dashboard.newSurvey')}
             </Button>
             <Button variant="outline" onClick={() => navigate("/")} className="w-full sm:w-auto">
-              Zurück
+              {t('dashboard.back')}
             </Button>
           </div>
         </div>
 
         <Tabs defaultValue="space" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-            <TabsTrigger value="space" className="text-xs sm:text-sm">SPACE Metrics</TabsTrigger>
-            <TabsTrigger value="recommendations" className="text-xs sm:text-sm">Empfehlungen</TabsTrigger>
-            <TabsTrigger value="tasks" className="text-xs sm:text-sm">Sprint Tasks</TabsTrigger>
-            <TabsTrigger value="details" className="text-xs sm:text-sm">Detail-Metriken</TabsTrigger>
-            <TabsTrigger value="trends" className="text-xs sm:text-sm">Trends</TabsTrigger>
+            <TabsTrigger value="space" className="text-xs sm:text-sm">{t('dashboard.tabs.space')}</TabsTrigger>
+            <TabsTrigger value="recommendations" className="text-xs sm:text-sm">{t('dashboard.tabs.recommendations')}</TabsTrigger>
+            <TabsTrigger value="tasks" className="text-xs sm:text-sm">{t('dashboard.tabs.tasks')}</TabsTrigger>
+            <TabsTrigger value="details" className="text-xs sm:text-sm">{t('dashboard.tabs.details')}</TabsTrigger>
+            <TabsTrigger value="trends" className="text-xs sm:text-sm">{t('dashboard.tabs.trends')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="space" className="space-y-6">
             {userSpaceScores && (
               <>
-                <h2 className="text-2xl font-semibold">Ihre SPACE Scores</h2>
+                <h2 className="text-2xl font-semibold">{t('dashboard.userScores')}</h2>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   <SpaceScoreCard dimension={userSpaceScores.satisfaction} showTrend />
                   <SpaceScoreCard dimension={userSpaceScores.performance} showTrend />
@@ -247,13 +249,13 @@ const Dashboard = () => {
                   <SpaceScoreCard dimension={userSpaceScores.communication} showTrend />
                   <SpaceScoreCard dimension={userSpaceScores.efficiency} showTrend />
                 </div>
-                <SpaceScoreChart scores={userSpaceScores} title="Ihre SPACE Dimensionen" description="Persönliche Übersicht" />
+                <SpaceScoreChart scores={userSpaceScores} title={t('dashboard.userDimensions')} description={t('dashboard.personalOverview')} />
               </>
             )}
 
             {teamSpaceScores && (
               <>
-                <h2 className="text-2xl font-semibold mt-8">Team SPACE Scores</h2>
+                <h2 className="text-2xl font-semibold mt-8">{t('dashboard.teamScores')}</h2>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   <SpaceScoreCard dimension={teamSpaceScores.satisfaction} showTrend />
                   <SpaceScoreCard dimension={teamSpaceScores.performance} showTrend />
@@ -263,8 +265,8 @@ const Dashboard = () => {
                 </div>
                 <SpaceScoreChart 
                   scores={teamSpaceScores} 
-                  title={`Team SPACE Dimensionen${teamName ? ` - ${teamName}` : ''}`}
-                  description="Team-Übersicht" 
+                  title={`${t('dashboard.teamDimensions')}${teamName ? ` - ${teamName}` : ''}`}
+                  description={t('dashboard.teamOverview')} 
                 />
               </>
             )}
@@ -273,7 +275,7 @@ const Dashboard = () => {
               <Card>
                 <CardContent className="pt-6">
                   <p className="text-center text-muted-foreground">
-                    Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um Ihre Scores zu sehen.
+                    {t('dashboard.noMetricsYet')}
                   </p>
                 </CardContent>
               </Card>
@@ -283,14 +285,14 @@ const Dashboard = () => {
           <TabsContent value="recommendations" className="space-y-6">
             {teamSpaceScores && teamId ? (
               <>
-                <h2 className="text-2xl font-semibold">Empfehlungen für Ihr Team</h2>
+                <h2 className="text-2xl font-semibold">{t('dashboard.recommendationsTitle')}</h2>
                 <RecommendationsList scores={teamSpaceScores} teamId={teamId} />
               </>
             ) : (
               <Card>
                 <CardContent className="pt-6">
                   <p className="text-center text-muted-foreground">
-                    Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um personalisierte Empfehlungen zu erhalten.
+                    {t('dashboard.noRecommendations')}
                   </p>
                 </CardContent>
               </Card>
@@ -317,7 +319,7 @@ const Dashboard = () => {
               <Card>
                 <CardContent className="pt-6">
                   <p className="text-center text-muted-foreground">
-                    Sie sind keinem Team zugeordnet
+                    {t('dashboard.noTeamAssigned')}
                   </p>
                 </CardContent>
               </Card>
@@ -329,51 +331,51 @@ const Dashboard = () => {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Ihre persönlichen Metriken</CardTitle>
-            <CardDescription>Durchschnitt Ihrer Antworten</CardDescription>
+            <CardTitle>{t('dashboard.personalMetrics')}</CardTitle>
+            <CardDescription>{t('dashboard.averageYourResponses')}</CardDescription>
           </CardHeader>
           <CardContent>
             {userStats ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Zufriedenheit:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.satisfaction')}:</span>
                   <span className="text-2xl font-bold">{userStats.satisfaction}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Wohlbefinden:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.wellbeing')}:</span>
                   <span className="text-2xl font-bold">{userStats.wellbeing}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Zusammenarbeit:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.collaboration')}:</span>
                   <span className="text-2xl font-bold">{userStats.collaboration}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Kommunikation:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.communication')}:</span>
                   <span className="text-2xl font-bold">{userStats.communication}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Info-Zugang:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.infoAccess')}:</span>
                   <span className="text-2xl font-bold">{userStats.infoAccess}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Meeting-Effizienz:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.meetingEff')}:</span>
                   <span className="text-2xl font-bold">{userStats.meetingEff}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Workflow-Effizienz:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.workflowEff')}:</span>
                   <span className="text-2xl font-bold">{userStats.workflowEff}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Tool-Effektivität:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.toolEff')}:</span>
                   <span className="text-2xl font-bold">{userStats.toolEff}/5</span>
                 </div>
                 <div className="text-sm text-muted-foreground mt-4">
-                  Basierend auf {userStats.count} Antwort(en)
+                  {t('dashboard.basedOnResponses', { count: userStats.count })}
                 </div>
               </div>
             ) : (
               <p className="text-muted-foreground">
-                Noch keine Umfragen ausgefüllt
+                {t('dashboard.noSurveysFilled')}
               </p>
             )}
           </CardContent>
@@ -381,53 +383,53 @@ const Dashboard = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Team-Metriken</CardTitle>
+            <CardTitle>{t('dashboard.teamMetrics')}</CardTitle>
             <CardDescription>
-              {teamName ? `Durchschnitt für ${teamName}` : "Team-Durchschnitt"}
+              {teamName ? t('dashboard.averageForTeam', { teamName }) : t('dashboard.teamAverage')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {teamStats ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Zufriedenheit:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.satisfaction')}:</span>
                   <span className="text-2xl font-bold">{teamStats.satisfaction}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Wohlbefinden:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.wellbeing')}:</span>
                   <span className="text-2xl font-bold">{teamStats.wellbeing}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Zusammenarbeit:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.collaboration')}:</span>
                   <span className="text-2xl font-bold">{teamStats.collaboration}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Kommunikation:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.communication')}:</span>
                   <span className="text-2xl font-bold">{teamStats.communication}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Info-Zugang:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.infoAccess')}:</span>
                   <span className="text-2xl font-bold">{teamStats.infoAccess}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Meeting-Effizienz:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.meetingEff')}:</span>
                   <span className="text-2xl font-bold">{teamStats.meetingEff}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Workflow-Effizienz:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.workflowEff')}:</span>
                   <span className="text-2xl font-bold">{teamStats.workflowEff}/5</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Tool-Effektivität:</span>
+                  <span className="text-sm font-medium">{t('dashboard.metrics.toolEff')}:</span>
                   <span className="text-2xl font-bold">{teamStats.toolEff}/5</span>
                 </div>
                 <div className="text-sm text-muted-foreground mt-4">
-                  Basierend auf {teamStats.count} Antwort(en)
+                  {t('dashboard.basedOnResponses', { count: teamStats.count })}
                 </div>
               </div>
             ) : (
               <p className="text-muted-foreground">
-                Noch keine Team-Daten vorhanden
+                {t('dashboard.noTeamData')}
               </p>
             )}
           </CardContent>

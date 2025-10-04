@@ -38,6 +38,98 @@
     "error": "Fehler",
     "success": "Erfolg"
   },
+  "index": {
+    "title": "SPACE Metrics Tool",
+    "account": "Account",
+    "adminPanel": "Admin-Verwaltung",
+    "signOut": "Abmelden",
+    "dashboardCard": {
+      "title": "Dashboard",
+      "description": "Ihre persönlichen und Team-Metriken",
+      "content": "Sehen Sie alle SPACE-Metriken: Satisfaction, Performance, Activity, Communication, Efficiency"
+    },
+    "surveyCard": {
+      "title": "Umfrage ausfüllen",
+      "description": "Teilen Sie Ihre aktuelle Einschätzung",
+      "content": "Bewerten Sie Satisfaction, Well-Being, Collaboration, Communication & Efficiency"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "newSurvey": "Neue Umfrage ausfüllen",
+    "back": "Zurück",
+    "tabs": {
+      "space": "SPACE Metrics",
+      "recommendations": "Empfehlungen",
+      "tasks": "Sprint Tasks",
+      "details": "Detail-Metriken",
+      "trends": "Trends"
+    },
+    "userScores": "Ihre SPACE Scores",
+    "teamScores": "Team SPACE Scores",
+    "userDimensions": "Ihre SPACE Dimensionen",
+    "teamDimensions": "Team SPACE Dimensionen",
+    "personalOverview": "Persönliche Übersicht",
+    "teamOverview": "Team-Übersicht",
+    "noMetricsYet": "Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um Ihre Scores zu sehen.",
+    "recommendationsTitle": "Empfehlungen für Ihr Team",
+    "noRecommendations": "Noch keine SPACE Metriken vorhanden. Füllen Sie eine Umfrage aus, um personalisierte Empfehlungen zu erhalten.",
+    "noTeamAssigned": "Sie sind keinem Team zugeordnet",
+    "personalMetrics": "Ihre persönlichen Metriken",
+    "averageYourResponses": "Durchschnitt Ihrer Antworten",
+    "teamMetrics": "Team-Metriken",
+    "averageForTeam": "Durchschnitt für {{teamName}}",
+    "teamAverage": "Team-Durchschnitt",
+    "noSurveysFilled": "Noch keine Umfragen ausgefüllt",
+    "noTeamData": "Noch keine Team-Daten vorhanden",
+    "basedOnResponses": "Basierend auf {{count}} Antwort(en)",
+    "metrics": {
+      "satisfaction": "Zufriedenheit",
+      "wellbeing": "Wohlbefinden",
+      "collaboration": "Zusammenarbeit",
+      "communication": "Kommunikation",
+      "infoAccess": "Info-Zugang",
+      "meetingEff": "Meeting-Effizienz",
+      "workflowEff": "Workflow-Effizienz",
+      "toolEff": "Tool-Effektivität"
+    },
+    "toast": {
+      "noTeamTitle": "Hinweis",
+      "noTeamDescription": "Sie sind keinem Team zugeordnet",
+      "errorTitle": "Fehler",
+      "errorDescription": "Daten konnten nicht geladen werden"
+    }
+  },
+  "survey": {
+    "title": "SPACE Metrics Umfrage",
+    "teamLabel": "Team: {{teamName}}",
+    "description": "Ihre Antworten helfen uns, die Teamproduktivität zu verbessern",
+    "questions": {
+      "satisfaction": "Wie zufrieden sind Sie mit Ihrer Arbeit? (Satisfaction)",
+      "wellbeing": "Wie schätzen Sie Ihr Wohlbefinden ein? (Well-Being)",
+      "collaboration": "Wie bewerten Sie die Zusammenarbeit in Ihrem Team? (Collaboration)",
+      "communication": "Wie effektiv ist die Kommunikation in Ihrem Team? (Communication)",
+      "infoAccess": "Wie gut haben Sie Zugang zu den Informationen, die Sie benötigen? (Information Access)",
+      "meetingEff": "Wie effizient sind die Meetings in Ihrem Team? (Meeting Efficiency)",
+      "workflowEff": "Wie effizient ist Ihr Arbeitsablauf? (Workflow Efficiency)",
+      "toolEff": "Wie effektiv sind die Tools, die Sie verwenden? (Tool Effectiveness)",
+      "comments": "Zusätzliche Kommentare (optional)"
+    },
+    "commentsPlaceholder": "Ihre Anmerkungen...",
+    "submitting": "Wird gesendet...",
+    "submitButton": "Umfrage absenden",
+    "validation": {
+      "required": "Bitte wählen Sie eine Bewertung",
+      "commentsMaxLength": "Kommentar darf maximal 5000 Zeichen enthalten"
+    },
+    "toast": {
+      "invalidLinkTitle": "Fehler",
+      "invalidLinkDescription": "Dieser Link ist ungültig oder abgelaufen",
+      "successTitle": "Erfolg",
+      "successDescription": "Vielen Dank für Ihre Teilnahme!",
+      "errorTitle": "Fehler"
+    }
+  },
   "admin": {
     "title": "Admin-Verwaltung",
     "backToHome": "Zurück zur Startseite",
@@ -63,7 +155,134 @@
     "acceptedAt": "Akzeptiert am",
     "actions": "Aktionen",
     "selectRole": "Rolle auswählen",
-    "selectTeam": "Team auswählen (Optional)"
+    "selectTeam": "Team auswählen (Optional)",
+    "teamManagement": {
+      "title": "Team-Verwaltung",
+      "description": "Verwalten Sie Teams und deren Mitglieder",
+      "createTeam": "Team erstellen",
+      "editTeam": "Team bearbeiten",
+      "deleteTeam": "Team löschen",
+      "teamName": "Team-Name",
+      "teamNamePlaceholder": "Team-Name eingeben",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "edit": "Bearbeiten",
+      "confirmDelete": "Sind Sie sicher?",
+      "confirmDeleteDescription": "Möchten Sie dieses Team wirklich löschen?",
+      "toast": {
+        "errorLoadTitle": "Fehler",
+        "errorLoadDescription": "Teams konnten nicht geladen werden",
+        "errorNameTitle": "Fehler",
+        "errorNameDescription": "Bitte geben Sie einen Team-Namen ein",
+        "successUpdateTitle": "Erfolg",
+        "successUpdateDescription": "Team wurde aktualisiert",
+        "successCreateTitle": "Erfolg",
+        "successCreateDescription": "Team wurde erstellt",
+        "errorSaveTitle": "Fehler",
+        "errorSaveDescription": "Team konnte nicht gespeichert werden",
+        "successDeleteTitle": "Erfolg",
+        "successDeleteDescription": "Team wurde gelöscht",
+        "errorDeleteTitle": "Fehler",
+        "errorDeleteDescription": "Team konnte nicht gelöscht werden"
+      }
+    },
+    "links": {
+      "title": "Anonyme Umfrage-Links",
+      "description": "Erstellen Sie anonyme Links für Team-Mitglieder zur Teilnahme an Umfragen",
+      "selectTeam": "Team auswählen",
+      "selectTeamPlaceholder": "Team auswählen",
+      "createLink": "Link erstellen",
+      "creating": "Wird erstellt...",
+      "generatedLinks": "Generierte Links",
+      "copyLink": "Link kopieren",
+      "deactivate": "Deaktivieren",
+      "activate": "Aktivieren",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "toast": {
+        "errorLoadTitle": "Fehler",
+        "errorLoadDescription": "Links konnten nicht geladen werden",
+        "errorNoTeamTitle": "Fehler",
+        "errorNoTeamDescription": "Bitte wählen Sie ein Team aus",
+        "successCreateTitle": "Erfolg",
+        "successCreateDescription": "Link wurde erstellt",
+        "errorCreateTitle": "Fehler",
+        "errorCreateDescription": "Link konnte nicht erstellt werden",
+        "copiedTitle": "Kopiert",
+        "copiedDescription": "Link wurde in die Zwischenablage kopiert",
+        "successUpdateTitle": "Erfolg",
+        "successUpdateDescription": "Link-Status wurde aktualisiert",
+        "errorUpdateTitle": "Fehler",
+        "errorUpdateDescription": "Link-Status konnte nicht aktualisiert werden"
+      }
+    },
+    "metricsManagement": {
+      "title": "Manuelle Metriken erfassen",
+      "description": "Erfassen Sie Performance- und Activity-Metriken für Ihr Team",
+      "selectTeam": "Team auswählen",
+      "selectTeamPlaceholder": "Team auswählen",
+      "sprintDate": "Sprint-Datum",
+      "performanceMetrics": "Performance-Metriken",
+      "tasksCompleted": "Abgeschlossene Tasks",
+      "storyPoints": "Story Points",
+      "codeQuality": "Code-Qualität (1-10)",
+      "bugsFixed": "Behobene Bugs",
+      "activityMetrics": "Activity-Metriken",
+      "commits": "Commits",
+      "pullRequests": "Pull Requests",
+      "codeReviews": "Code Reviews",
+      "deployments": "Deployments",
+      "save": "Metriken speichern",
+      "saving": "Wird gespeichert...",
+      "toast": {
+        "errorLoadTitle": "Fehler",
+        "errorLoadDescription": "Teams konnten nicht geladen werden",
+        "errorNoTeamTitle": "Fehler",
+        "errorNoTeamDescription": "Bitte wählen Sie ein Team aus",
+        "successTitle": "Erfolg",
+        "successDescription": "Metriken wurden gespeichert",
+        "errorTitle": "Fehler",
+        "errorDescription": "Metriken konnten nicht gespeichert werden"
+      }
+    },
+    "surveyFeedback": {
+      "title": "Umfrage-Feedback",
+      "description": "Antworten und Kommentare aus den Umfragen",
+      "exportCSV": "CSV exportieren",
+      "exporting": "Exportiere...",
+      "selectTeam": "Team auswählen",
+      "allTeams": "Alle Teams",
+      "search": "Suche...",
+      "commentsOnly": "Nur mit Kommentaren",
+      "table": {
+        "date": "Datum",
+        "team": "Team",
+        "user": "Benutzer",
+        "satisfaction": "Zufriedenheit",
+        "wellbeing": "Wohlbefinden",
+        "collaboration": "Zusammenarbeit",
+        "communication": "Kommunikation",
+        "infoAccess": "Info-Zugang",
+        "meetingEff": "Meeting-Effizienz",
+        "workflowEff": "Workflow-Effizienz",
+        "toolEff": "Tool-Effektivität",
+        "comments": "Kommentare"
+      },
+      "anonymous": "Anonym",
+      "noComments": "Keine Kommentare",
+      "noData": "Keine Daten vorhanden",
+      "toast": {
+        "errorTitle": "Fehler",
+        "errorDescription": "Feedback-Daten konnten nicht geladen werden",
+        "exportSuccessTitle": "Erfolg",
+        "exportSuccessDescription": "CSV wurde heruntergeladen"
+      }
+    }
+  },
+  "protected": {
+    "loading": "Lädt...",
+    "adminRequired": "Sie benötigen Admin-Rechte für diese Seite."
   },
   "common": {
     "back": "Zurück",
@@ -71,6 +290,14 @@
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "edit": "Bearbeiten",
-    "loading": "Lädt..."
+    "loading": "Lädt...",
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "toast": {
+    "error": "Fehler",
+    "success": "Erfolg",
+    "warning": "Warnung",
+    "info": "Hinweis"
   }
 }

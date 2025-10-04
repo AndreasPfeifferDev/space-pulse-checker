@@ -6,27 +6,31 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Navigation from "@/components/Navigation";
 import { ArrowLeft } from "lucide-react";
 import { z } from "zod";
 
+// Note: Validation messages use hardcoded strings since Zod schema is defined outside component
+// They will be handled in the form validation feedback
 const surveySchema = z.object({
-  satisfaction: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  wellbeing: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  collaboration: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  communication: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  infoAccess: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  meetingEff: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  workflowEff: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  toolEff: z.number().int().min(1, { message: "Bitte wählen Sie eine Bewertung" }).max(5),
-  comments: z.string().max(5000, { message: "Kommentar darf maximal 5000 Zeichen enthalten" }).optional(),
+  satisfaction: z.number().int().min(1).max(5),
+  wellbeing: z.number().int().min(1).max(5),
+  collaboration: z.number().int().min(1).max(5),
+  communication: z.number().int().min(1).max(5),
+  infoAccess: z.number().int().min(1).max(5),
+  meetingEff: z.number().int().min(1).max(5),
+  workflowEff: z.number().int().min(1).max(5),
+  toolEff: z.number().int().min(1).max(5),
+  comments: z.string().max(5000).optional(),
 });
 
 const Survey = () => {
   const { token } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [teamId, setTeamId] = useState<string | null>(null);
@@ -59,8 +63,8 @@ const Survey = () => {
 
         if (error || !linkData || !linkData.is_active) {
           toast({
-            title: "Fehler",
-            description: "Dieser Link ist ungültig oder abgelaufen",
+            title: t('survey.toast.invalidLinkTitle'),
+            description: t('survey.toast.invalidLinkDescription'),
             variant: "destructive",
           });
           navigate("/");
@@ -111,10 +115,9 @@ const Survey = () => {
     const validation = surveySchema.safeParse(formData);
     
     if (!validation.success) {
-      const firstError = validation.error.errors[0];
       toast({
-        title: "Validierungsfehler",
-        description: firstError.message,
+        title: t('survey.toast.errorTitle'),
+        description: t('survey.validation.required'),
         variant: "destructive",
       });
       return;
@@ -161,8 +164,8 @@ const Survey = () => {
       } else {
         // Show success message for anonymous users
         toast({
-          title: "Vielen Dank!",
-          description: "Ihre Teilnahme wurde erfolgreich gespeichert",
+          title: t('survey.toast.successTitle'),
+          description: t('survey.toast.successDescription'),
         });
         setSatisfaction("");
         setWellbeing("");
@@ -176,7 +179,7 @@ const Survey = () => {
       }
     } catch (error: any) {
       toast({
-        title: "Fehler",
+        title: t('survey.toast.errorTitle'),
         description: error.message,
         variant: "destructive",
       });
@@ -188,7 +191,7 @@ const Survey = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg">Lädt...</div>
+        <div className="text-lg">{t('common.loading')}</div>
       </div>
     );
   }
@@ -207,16 +210,16 @@ const Survey = () => {
               <ArrowLeft className="h-5 w-5" />
             </Button>
           </div>
-          <CardTitle>SPACE Metrics Umfrage</CardTitle>
+          <CardTitle>{t('survey.title')}</CardTitle>
           <CardDescription>
-            {teamName && `Team: ${teamName} - `}
-            Ihre Antworten helfen uns, die Teamproduktivität zu verbessern
+            {teamName && `${t('survey.teamLabel', { teamName })} - `}
+            {t('survey.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-3">
-              <Label>Wie zufrieden sind Sie mit Ihrer Arbeit? (Satisfaction)</Label>
+              <Label>{t('survey.questions.satisfaction')}</Label>
               <RadioGroup value={satisfaction} onValueChange={setSatisfaction}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -230,7 +233,7 @@ const Survey = () => {
             </div>
 
             <div className="space-y-3">
-              <Label>Wie würden Sie Ihr Wohlbefinden bewerten? (Well-being)</Label>
+              <Label>{t('survey.questions.wellbeing')}</Label>
               <RadioGroup value={wellbeing} onValueChange={setWellbeing}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -244,7 +247,7 @@ const Survey = () => {
             </div>
 
             <div className="space-y-3">
-              <Label>Wie bewerten Sie die Zusammenarbeit im Team? (Collaboration)</Label>
+              <Label>{t('survey.questions.collaboration')}</Label>
               <RadioGroup value={collaboration} onValueChange={setCollaboration}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -258,7 +261,7 @@ const Survey = () => {
             </div>
 
             <div className="space-y-3">
-              <Label>Wie effektiv ist die Kommunikation im Team? (Communication)</Label>
+              <Label>{t('survey.questions.communication')}</Label>
               <RadioGroup value={communication} onValueChange={setCommunication}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -272,7 +275,7 @@ const Survey = () => {
             </div>
 
             <div className="space-y-3">
-              <Label>Wie zugänglich sind benötigte Informationen? (Information Accessibility)</Label>
+              <Label>{t('survey.questions.infoAccess')}</Label>
               <RadioGroup value={infoAccess} onValueChange={setInfoAccess}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -286,7 +289,7 @@ const Survey = () => {
             </div>
 
             <div className="space-y-3">
-              <Label>Wie effizient sind Meetings? (Meeting Efficiency)</Label>
+              <Label>{t('survey.questions.meetingEff')}</Label>
               <RadioGroup value={meetingEff} onValueChange={setMeetingEff}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -300,7 +303,7 @@ const Survey = () => {
             </div>
 
             <div className="space-y-3">
-              <Label>Wie effizient sind die Workflows? (Workflow Efficiency)</Label>
+              <Label>{t('survey.questions.workflowEff')}</Label>
               <RadioGroup value={workflowEff} onValueChange={setWorkflowEff}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -314,7 +317,7 @@ const Survey = () => {
             </div>
 
             <div className="space-y-3">
-              <Label>Wie effektiv sind die verwendeten Tools? (Tool Effectiveness)</Label>
+              <Label>{t('survey.questions.toolEff')}</Label>
               <RadioGroup value={toolEff} onValueChange={setToolEff}>
                 {[1, 2, 3, 4, 5].map((score) => (
                   <div key={score} className="flex items-center space-x-2">
@@ -328,12 +331,12 @@ const Survey = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="comments">Weitere Kommentare (optional)</Label>
+              <Label htmlFor="comments">{t('survey.questions.comments')}</Label>
               <Textarea
                 id="comments"
                 value={comments}
                 onChange={(e) => setComments(e.target.value)}
-                placeholder="Teilen Sie uns Ihre Gedanken mit..."
+                placeholder={t('survey.commentsPlaceholder')}
                 rows={4}
                 maxLength={5000}
               />
@@ -343,7 +346,7 @@ const Survey = () => {
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Wird gespeichert..." : "Absenden"}
+              {submitting ? t('survey.submitting') : t('survey.submitButton')}
             </Button>
           </form>
         </CardContent>

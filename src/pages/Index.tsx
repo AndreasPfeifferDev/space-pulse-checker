@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useTranslation } from "react-i18next";
 import Navigation from "@/components/Navigation";
 
 const Index = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -37,7 +39,7 @@ const Index = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg">Lädt...</div>
+        <div className="text-lg">{t('common.loading')}</div>
       </div>
     );
   }
@@ -47,18 +49,18 @@ const Index = () => {
       <Navigation />
       <div className="container mx-auto max-w-4xl">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h1 className="text-2xl sm:text-4xl font-bold">SPACE Metrics Tool</h1>
+          <h1 className="text-2xl sm:text-4xl font-bold">{t('index.title')}</h1>
           <div className="flex flex-col sm:flex-row gap-2">
             <Button variant="outline" onClick={() => navigate("/account")} className="w-full sm:w-auto">
-              Account
+              {t('index.account')}
             </Button>
             {isAdmin && (
               <Button onClick={() => navigate("/admin")} className="w-full sm:w-auto">
-                Admin-Verwaltung
+                {t('index.adminPanel')}
               </Button>
             )}
             <Button variant="destructive" onClick={handleSignOut} className="w-full sm:w-auto">
-              Abmelden
+              {t('index.signOut')}
             </Button>
           </div>
         </div>
@@ -66,28 +68,28 @@ const Index = () => {
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="cursor-pointer hover:border-primary transition-colors" onClick={() => navigate("/dashboard")}>
             <CardHeader>
-              <CardTitle>Dashboard</CardTitle>
+              <CardTitle>{t('index.dashboardCard.title')}</CardTitle>
               <CardDescription>
-                Ihre persönlichen und Team-Metriken
+                {t('index.dashboardCard.description')}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Sehen Sie alle SPACE-Metriken: Satisfaction, Performance, Activity, Communication, Efficiency
+                {t('index.dashboardCard.content')}
               </p>
             </CardContent>
           </Card>
 
           <Card className="cursor-pointer hover:border-primary transition-colors" onClick={() => navigate("/survey")}>
             <CardHeader>
-              <CardTitle>Umfrage ausfüllen</CardTitle>
+              <CardTitle>{t('index.surveyCard.title')}</CardTitle>
               <CardDescription>
-                Teilen Sie Ihre aktuelle Einschätzung
+                {t('index.surveyCard.description')}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Bewerten Sie Satisfaction, Well-Being, Collaboration, Communication & Efficiency
+                {t('index.surveyCard.content')}
               </p>
             </CardContent>
           </Card>
