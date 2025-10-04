@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import Navigation from "@/components/Navigation";
 
 const Account = () => {
   const [email, setEmail] = useState("");
@@ -92,7 +93,9 @@ const Account = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-2xl">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="container mx-auto p-6 max-w-2xl">
       <div className="mb-6">
         <Button variant="outline" onClick={() => navigate("/")}>
           Zurück zur Startseite
@@ -151,6 +154,7 @@ const Account = () => {
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 };

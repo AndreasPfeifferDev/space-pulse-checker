@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import Navigation from "@/components/Navigation";
+import { ArrowLeft } from "lucide-react";
 
 const Survey = () => {
   const { token } = useParams();
@@ -164,8 +166,18 @@ const Survey = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <Navigation />
       <Card className="w-full max-w-2xl">
         <CardHeader>
+          <div className="flex items-center gap-2 mb-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate(user ? "/" : "/auth")}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </div>
           <CardTitle>SPACE Metrics Umfrage</CardTitle>
           <CardDescription>
             {teamName && `Team: ${teamName} - `}

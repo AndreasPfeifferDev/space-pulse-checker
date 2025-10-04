@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Navigation from "@/components/Navigation";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -43,6 +44,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background p-6">
+      <Navigation />
       <div className="container mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-4xl font-bold">SPACE Metrics Tool</h1>

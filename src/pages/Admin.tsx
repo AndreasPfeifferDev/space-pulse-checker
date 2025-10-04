@@ -6,12 +6,15 @@ import UserManagement from "@/components/admin/UserManagement";
 import SystemSettings from "@/components/admin/SystemSettings";
 import AnonymousLinks from "@/components/admin/AnonymousLinks";
 import ManualMetrics from "@/components/admin/ManualMetrics";
+import Navigation from "@/components/Navigation";
 
 const Admin = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="container mx-auto p-6 max-w-6xl">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="container mx-auto p-6 max-w-6xl">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold">Admin-Verwaltung</h1>
         <Button variant="outline" onClick={() => navigate("/")}>
@@ -48,6 +51,7 @@ const Admin = () => {
           <SystemSettings />
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   );
 };
