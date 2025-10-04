@@ -193,25 +193,6 @@ const ActionItemCard = ({
             {language === 'de' ? 'Wiedereröffnen' : 'Reopen'}
           </Button>
         )}
-
-        {!item.assigned_to && (
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => onAssign?.(item.id)}
-          >
-            {language === 'de' ? 'Zuweisen' : 'Assign'}
-          </Button>
-        )}
-
-        <Button 
-          variant="ghost" 
-          size="sm"
-          onClick={() => onViewComments?.(item.id)}
-        >
-          <MessageSquare className="h-4 w-4 mr-1" />
-          {language === 'de' ? 'Kommentare' : 'Comments'} ({item.comment_count || 0})
-        </Button>
       </CardFooter>
     </Card>
   );
