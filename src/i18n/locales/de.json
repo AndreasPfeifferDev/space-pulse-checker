@@ -496,6 +496,13 @@
       "communication": "Kommunikation",
       "efficiency": "Effizienz"
     },
+    "dimensions": {
+      "satisfaction": "Zufriedenheit & Wohlbefinden",
+      "performance": "Leistung",
+      "activity": "Aktivität",
+      "communication": "Kommunikation & Zusammenarbeit",
+      "efficiency": "Effizienz & Flow"
+    },
     "scoreCategories": {
       "excellent": "Exzellent",
       "good": "Gut",

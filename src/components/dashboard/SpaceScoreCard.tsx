@@ -43,8 +43,17 @@ const SpaceScoreCard = ({ dimension, showTrend = false }: SpaceScoreCardProps) =
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <CardTitle className="text-lg">{dimension.dimensionName}</CardTitle>
-            <CardDescription>{dimension.category}</CardDescription>
+            <CardTitle className="text-lg">
+              {t(`dashboardComponents.dimensions.${dimension.dimension}`)}
+            </CardTitle>
+            <CardDescription>
+              {t(`dashboardComponents.scoreCategories.${
+                dimension.score >= 80 ? 'excellent' : 
+                dimension.score >= 60 ? 'good' : 
+                dimension.score >= 40 ? 'needsImprovement' : 
+                'critical'
+              }`)}
+            </CardDescription>
           </div>
           <Badge variant={getBadgeVariant(dimension.score)}>
             {t(`dashboardComponents.scoreCategories.${
