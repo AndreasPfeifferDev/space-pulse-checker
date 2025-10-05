@@ -29,12 +29,12 @@ const Admin = () => {
 
       <Tabs defaultValue="teams" className="w-full">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 h-auto">
-          <TabsTrigger value="teams" className="text-xs sm:text-sm">{t("admin.teams")}</TabsTrigger>
-          <TabsTrigger value="users" className="text-xs sm:text-sm">{t("admin.users")}</TabsTrigger>
-          <TabsTrigger value="feedback" className="text-xs sm:text-sm">{t("admin.feedback")}</TabsTrigger>
-          <TabsTrigger value="links" className="text-xs sm:text-sm">{t("admin.links")}</TabsTrigger>
-          <TabsTrigger value="metrics" className="text-xs sm:text-sm">{t("admin.metrics")}</TabsTrigger>
-          <TabsTrigger value="settings" className="text-xs sm:text-sm">{t("admin.settings")}</TabsTrigger>
+          <TabsTrigger value="teams" className="text-xs sm:text-sm">{t("admin.tabTeams")}</TabsTrigger>
+          <TabsTrigger value="users" className="text-xs sm:text-sm">{t("admin.tabUsers")}</TabsTrigger>
+          <TabsTrigger value="feedback" className="text-xs sm:text-sm">{t("admin.tabFeedback")}</TabsTrigger>
+          <TabsTrigger value="links" className="text-xs sm:text-sm">{t("admin.tabLinks")}</TabsTrigger>
+          <TabsTrigger value="metrics" className="text-xs sm:text-sm">{t("admin.tabMetrics")}</TabsTrigger>
+          <TabsTrigger value="settings" className="text-xs sm:text-sm">{t("admin.tabSettings")}</TabsTrigger>
         </TabsList>
         
         <TabsContent value="teams" className="mt-6">

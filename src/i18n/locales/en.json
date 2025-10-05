@@ -133,6 +133,12 @@
   "admin": {
     "title": "Admin Management",
     "backToHome": "Back to Home",
+    "tabTeams": "Teams",
+    "tabUsers": "Users",
+    "tabFeedback": "Feedback",
+    "tabLinks": "Survey Links",
+    "tabMetrics": "Metrics",
+    "tabSettings": "Settings",
     "teams": "Teams",
     "users": "Users",
     "feedback": "Feedback",
