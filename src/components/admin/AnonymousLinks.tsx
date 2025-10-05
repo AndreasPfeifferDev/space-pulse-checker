@@ -145,8 +145,8 @@ const AnonymousLinks = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('admin.links.title')}</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-foreground">{t('admin.links.title')}</CardTitle>
+        <CardDescription className="text-muted-foreground">
           {t('admin.links.description')}
         </CardDescription>
       </CardHeader>
