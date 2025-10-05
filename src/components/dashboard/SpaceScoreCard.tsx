@@ -47,7 +47,12 @@ const SpaceScoreCard = ({ dimension, showTrend = false }: SpaceScoreCardProps) =
             <CardDescription>{dimension.category}</CardDescription>
           </div>
           <Badge variant={getBadgeVariant(dimension.score)}>
-            {dimension.category}
+            {t(`dashboardComponents.scoreCategories.${
+              dimension.score >= 80 ? 'excellent' : 
+              dimension.score >= 60 ? 'good' : 
+              dimension.score >= 40 ? 'needsImprovement' : 
+              'critical'
+            }`)}
           </Badge>
         </div>
       </CardHeader>

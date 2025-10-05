@@ -1,7 +1,7 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
-    "dashboardAnalytics": "Dashboard Analytics",
+    "dashboard": "Übersicht",
+    "dashboardAnalytics": "Detailanalyse",
     "survey": "Umfrage",
     "account": "Account",
     "admin": "Admin",
@@ -115,6 +115,45 @@
       "toolEff": "Wie effektiv sind die Tools, die Sie verwenden? (Tool Effectiveness)",
       "comments": "Zusätzliche Kommentare (optional)"
     },
+    "ratings": {
+      "satisfaction": {
+        "1": "Sehr unzufrieden",
+        "5": "Sehr zufrieden"
+      },
+      "wellbeing": {
+        "1": "Sehr schlecht",
+        "5": "Sehr gut"
+      },
+      "collaboration": {
+        "1": "Sehr schlecht",
+        "5": "Sehr gut"
+      },
+      "communication": {
+        "1": "Sehr ineffektiv",
+        "5": "Sehr effektiv"
+      },
+      "infoAccess": {
+        "1": "Schwer zugänglich",
+        "5": "Leicht zugänglich"
+      },
+      "meetingEff": {
+        "1": "Sehr ineffizient",
+        "5": "Sehr effizient"
+      },
+      "workflowEff": {
+        "1": "Sehr ineffizient",
+        "5": "Sehr effizient"
+      },
+      "toolEff": {
+        "1": "Sehr ineffektiv",
+        "5": "Sehr effektiv"
+      }
+    },
+    "charactersLabel": "Zeichen",
+    "errorNoTeam": "Kein Team zugeordnet",
+    "errorSaving": "Fehler",
+    "successSaving": "Erfolg",
+    "successMessage": "Ihre Antworten wurden gespeichert",
     "commentsPlaceholder": "Ihre Anmerkungen...",
     "submitting": "Wird gesendet...",
     "submitButton": "Umfrage absenden",
@@ -253,17 +292,30 @@
       "selectTeamPlaceholder": "Team auswählen",
       "sprintDate": "Sprint-Datum",
       "performanceMetrics": "Performance-Metriken",
+      "activityMetrics": "Activity-Metriken",
       "tasksCompleted": "Abgeschlossene Tasks",
       "storyPoints": "Story Points",
-      "codeQuality": "Code-Qualität (1-10)",
+      "codeQuality": "Code-Qualität (1-5)",
       "bugsFixed": "Behobene Bugs",
-      "activityMetrics": "Activity-Metriken",
-      "commits": "Commits",
+      "commits": "Anzahl Commits",
       "pullRequests": "Pull Requests",
       "codeReviews": "Code Reviews",
       "deployments": "Deployments",
+      "notes": "Notizen (optional)",
+      "charactersLabel": "Zeichen",
       "save": "Metriken speichern",
       "saving": "Wird gespeichert...",
+      "placeholders": {
+        "tasks": "z.B. 15",
+        "points": "z.B. 34",
+        "quality": "1 (niedrig) bis 5 (hoch)",
+        "bugs": "z.B. 8",
+        "commits": "z.B. 120",
+        "prs": "z.B. 25",
+        "reviews": "z.B. 30",
+        "deploys": "z.B. 12",
+        "notes": "Zusätzliche Informationen..."
+      },
       "toast": {
         "errorLoadTitle": "Fehler",
         "errorLoadDescription": "Teams konnten nicht geladen werden",
@@ -409,6 +461,20 @@
     "trend": "Trend",
     "trendUp": "Aufwärts",
     "trendDown": "Abwärts",
-    "trendStable": "Stabil"
+    "trendStable": "Stabil",
+    "trendChart": {
+      "satisfaction": "Zufriedenheit",
+      "performance": "Leistung",
+      "activity": "Aktivität",
+      "communication": "Kommunikation",
+      "efficiency": "Effizienz"
+    },
+    "scoreCategories": {
+      "excellent": "Exzellent",
+      "good": "Gut",
+      "needsImprovement": "Verbesserungsbedarf",
+      "critical": "Kritisch"
+    },
+    "createdAt": "Erstellt am"
   }
 }

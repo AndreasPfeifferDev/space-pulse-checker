@@ -198,7 +198,7 @@ const TeamManagement = () => {
               <div className="flex-1">
                 <h3 className="font-semibold">{team.name}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Erstellt am {new Date(team.created_at).toLocaleDateString('de-DE')}
+                  {t('dashboardComponents.createdAt')} {new Date(team.created_at).toLocaleDateString()}
                 </p>
               </div>
               <div className="flex gap-2 w-full sm:w-auto">

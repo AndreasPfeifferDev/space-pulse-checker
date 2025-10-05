@@ -9,6 +9,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { useTranslation } from "react-i18next";
 
 interface TrendDataPoint {
   sprint_date: string;
@@ -27,9 +28,11 @@ interface SpaceTrendChartProps {
 
 const SpaceTrendChart = ({ 
   data, 
-  title = "SPACE Trends", 
-  description = "Entwicklung über Zeit" 
+  title, 
+  description
 }: SpaceTrendChartProps) => {
+  const { t } = useTranslation();
+  
   return (
     <Card>
       <CardHeader>
@@ -65,35 +68,35 @@ const SpaceTrendChart = ({
               type="monotone" 
               dataKey="satisfaction" 
               stroke="hsl(142 76% 36%)" 
-              name="Satisfaction"
+              name={t('dashboardComponents.trendChart.satisfaction')}
               strokeWidth={2}
             />
             <Line 
               type="monotone" 
               dataKey="performance" 
               stroke="hsl(221 83% 53%)" 
-              name="Performance"
+              name={t('dashboardComponents.trendChart.performance')}
               strokeWidth={2}
             />
             <Line 
               type="monotone" 
               dataKey="activity" 
               stroke="hsl(262 83% 58%)" 
-              name="Activity"
+              name={t('dashboardComponents.trendChart.activity')}
               strokeWidth={2}
             />
             <Line 
               type="monotone" 
               dataKey="communication" 
               stroke="hsl(39 97% 50%)" 
-              name="Communication"
+              name={t('dashboardComponents.trendChart.communication')}
               strokeWidth={2}
             />
             <Line 
               type="monotone" 
               dataKey="efficiency" 
               stroke="hsl(336 76% 47%)" 
-              name="Efficiency"
+              name={t('dashboardComponents.trendChart.efficiency')}
               strokeWidth={2}
             />
           </LineChart>

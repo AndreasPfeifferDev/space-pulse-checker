@@ -125,8 +125,8 @@ const Survey = () => {
 
     if (!teamId) {
       toast({
-        title: "Fehler",
-        description: "Kein Team zugeordnet",
+        title: t('survey.errorSaving'),
+        description: t('survey.errorNoTeam'),
         variant: "destructive",
       });
       return;
@@ -155,8 +155,8 @@ const Survey = () => {
       if (error) throw error;
 
       toast({
-        title: "Erfolg",
-        description: "Ihre Antworten wurden gespeichert",
+        title: t('survey.successSaving'),
+        description: t('survey.successMessage'),
       });
 
       if (user) {
@@ -225,7 +225,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`sat-${score}`} />
                     <Label htmlFor={`sat-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Sehr unzufrieden" : score === 5 ? "Sehr zufrieden" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.satisfaction.1') : score === 5 ? t('survey.ratings.satisfaction.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -239,7 +239,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`well-${score}`} />
                     <Label htmlFor={`well-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Sehr schlecht" : score === 5 ? "Sehr gut" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.wellbeing.1') : score === 5 ? t('survey.ratings.wellbeing.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -253,7 +253,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`coll-${score}`} />
                     <Label htmlFor={`coll-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Sehr schlecht" : score === 5 ? "Sehr gut" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.collaboration.1') : score === 5 ? t('survey.ratings.collaboration.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -267,7 +267,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`comm-${score}`} />
                     <Label htmlFor={`comm-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Sehr ineffektiv" : score === 5 ? "Sehr effektiv" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.communication.1') : score === 5 ? t('survey.ratings.communication.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -281,7 +281,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`info-${score}`} />
                     <Label htmlFor={`info-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Schwer zugänglich" : score === 5 ? "Leicht zugänglich" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.infoAccess.1') : score === 5 ? t('survey.ratings.infoAccess.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -295,7 +295,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`meet-${score}`} />
                     <Label htmlFor={`meet-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Sehr ineffizient" : score === 5 ? "Sehr effizient" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.meetingEff.1') : score === 5 ? t('survey.ratings.meetingEff.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -309,7 +309,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`work-${score}`} />
                     <Label htmlFor={`work-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Sehr ineffizient" : score === 5 ? "Sehr effizient" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.workflowEff.1') : score === 5 ? t('survey.ratings.workflowEff.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -323,7 +323,7 @@ const Survey = () => {
                   <div key={score} className="flex items-center space-x-2">
                     <RadioGroupItem value={score.toString()} id={`tool-${score}`} />
                     <Label htmlFor={`tool-${score}`} className="font-normal">
-                      {score} - {score === 1 ? "Sehr ineffektiv" : score === 5 ? "Sehr effektiv" : ""}
+                      {score} - {score === 1 ? t('survey.ratings.toolEff.1') : score === 5 ? t('survey.ratings.toolEff.5') : ""}
                     </Label>
                   </div>
                 ))}
@@ -341,7 +341,7 @@ const Survey = () => {
                 maxLength={5000}
               />
               <p className="text-xs text-muted-foreground">
-                {comments.length}/5000 Zeichen
+                {comments.length}/5000 {t('survey.charactersLabel')}
               </p>
             </div>
 

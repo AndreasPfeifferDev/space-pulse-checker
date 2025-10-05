@@ -184,7 +184,7 @@ const ManualMetrics = () => {
               <Label>Team *</Label>
               <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Team auswählen" />
+                  <SelectValue placeholder={t('admin.metricsManagement.selectTeam')} />
                 </SelectTrigger>
                 <SelectContent>
                   {teams.map((team) => (
@@ -235,24 +235,24 @@ const ManualMetrics = () => {
                   min="0"
                   value={tasksCompleted}
                   onChange={(e) => setTasksCompleted(e.target.value)}
-                  placeholder="z.B. 15"
+                  placeholder={t('admin.metricsManagement.placeholders.tasks')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="points">Story Points</Label>
+                <Label htmlFor="points">{t('admin.metricsManagement.storyPoints')}</Label>
                 <Input
                   id="points"
                   type="number"
                   min="0"
                   value={storyPoints}
                   onChange={(e) => setStoryPoints(e.target.value)}
-                  placeholder="z.B. 34"
+                  placeholder={t('admin.metricsManagement.placeholders.points')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="quality">Code-Qualität (1-5)</Label>
+                <Label htmlFor="quality">{t('admin.metricsManagement.codeQuality')}</Label>
                 <Input
                   id="quality"
                   type="number"
@@ -260,95 +260,95 @@ const ManualMetrics = () => {
                   max="5"
                   value={codeQuality}
                   onChange={(e) => setCodeQuality(e.target.value)}
-                  placeholder="1 (niedrig) bis 5 (hoch)"
+                  placeholder={t('admin.metricsManagement.placeholders.quality')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="bugs">Behobene Bugs</Label>
+                <Label htmlFor="bugs">{t('admin.metricsManagement.bugsFixed')}</Label>
                 <Input
                   id="bugs"
                   type="number"
                   min="0"
                   value={bugsFixed}
                   onChange={(e) => setBugsFixed(e.target.value)}
-                  placeholder="z.B. 8"
+                  placeholder={t('admin.metricsManagement.placeholders.bugs')}
                 />
               </div>
             </div>
           </div>
 
           <div className="border-t pt-4">
-            <h3 className="text-lg font-semibold mb-4">Activity Metriken</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('admin.metricsManagement.activityMetrics')}</h3>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="commits">Anzahl Commits</Label>
+                <Label htmlFor="commits">{t('admin.metricsManagement.commits')}</Label>
                 <Input
                   id="commits"
                   type="number"
                   min="0"
                   value={commits}
                   onChange={(e) => setCommits(e.target.value)}
-                  placeholder="z.B. 120"
+                  placeholder={t('admin.metricsManagement.placeholders.commits')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="prs">Pull Requests</Label>
+                <Label htmlFor="prs">{t('admin.metricsManagement.pullRequests')}</Label>
                 <Input
                   id="prs"
                   type="number"
                   min="0"
                   value={pullRequests}
                   onChange={(e) => setPullRequests(e.target.value)}
-                  placeholder="z.B. 25"
+                  placeholder={t('admin.metricsManagement.placeholders.prs')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="reviews">Code Reviews</Label>
+                <Label htmlFor="reviews">{t('admin.metricsManagement.codeReviews')}</Label>
                 <Input
                   id="reviews"
                   type="number"
                   min="0"
                   value={codeReviews}
                   onChange={(e) => setCodeReviews(e.target.value)}
-                  placeholder="z.B. 30"
+                  placeholder={t('admin.metricsManagement.placeholders.reviews')}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="deploys">Deployments</Label>
+                <Label htmlFor="deploys">{t('admin.metricsManagement.deployments')}</Label>
                 <Input
                   id="deploys"
                   type="number"
                   min="0"
                   value={deployments}
                   onChange={(e) => setDeployments(e.target.value)}
-                  placeholder="z.B. 12"
+                  placeholder={t('admin.metricsManagement.placeholders.deploys')}
                 />
               </div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Notizen (optional)</Label>
+            <Label htmlFor="notes">{t('admin.metricsManagement.notes')}</Label>
             <Textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Zusätzliche Informationen..."
+              placeholder={t('admin.metricsManagement.placeholders.notes')}
               rows={3}
               maxLength={5000}
             />
             <p className="text-xs text-muted-foreground">
-              {notes.length}/5000 Zeichen
+              {notes.length}/5000 {t('admin.metricsManagement.charactersLabel')}
             </p>
           </div>
 
           <Button type="submit" disabled={submitting} className="w-full">
             <Plus className="mr-2 h-4 w-4" />
-            {submitting ? "Wird gespeichert..." : "Metriken speichern"}
+            {submitting ? t('admin.metricsManagement.saving') : t('admin.metricsManagement.save')}
           </Button>
         </form>
       </CardContent>
