@@ -93,6 +93,33 @@
       "workflowEff": "Workflow-Effizienz",
       "toolEff": "Tool-Effektivität"
     },
+    "detailedMetrics": {
+      "personalMetricsTitle": "Ihre persönlichen Metriken",
+      "personalMetricsDescription": "Durchschnitt Ihrer Antworten",
+      "teamMetricsTitle": "Team-Metriken",
+      "teamMetricsDescriptionWithTeam": "Durchschnitt für {{teamName}}",
+      "teamMetricsDescription": "Team-Durchschnitt",
+      "performanceMetricsTitle": "Performance Metriken",
+      "activityMetricsTitle": "Activity Metriken",
+      "totalFor": "Gesamt für {{teamName}}",
+      "teamTotal": "Team-Gesamt",
+      "tasksCompleted": "Tasks abgeschlossen",
+      "storyPoints": "Story Points",
+      "codeQuality": "Code-Qualität",
+      "bugsFixed": "Bugs behoben",
+      "commits": "Commits",
+      "pullRequests": "Pull Requests",
+      "codeReviews": "Code Reviews",
+      "deployments": "Deployments",
+      "noPerformanceData": "Noch keine Performance-Metriken vorhanden",
+      "noActivityData": "Noch keine Activity-Metriken vorhanden"
+    },
+    "trends": {
+      "title": "SPACE Entwicklung über Zeit",
+      "trendFor": "Trend für {{teamName}}",
+      "teamTrend": "Team-Trend",
+      "noDataYet": "Noch nicht genügend Daten für Trend-Analyse vorhanden. Füllen Sie mehrere Umfragen über mehrere Sprints aus."
+    },
     "toast": {
       "noTeamTitle": "Hinweis",
       "noTeamDescription": "Sie sind keinem Team zugeordnet",

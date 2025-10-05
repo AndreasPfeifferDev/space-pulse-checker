@@ -93,6 +93,33 @@
       "workflowEff": "Workflow Efficiency",
       "toolEff": "Tool Effectiveness"
     },
+    "detailedMetrics": {
+      "personalMetricsTitle": "Your Personal Metrics",
+      "personalMetricsDescription": "Average of Your Responses",
+      "teamMetricsTitle": "Team Metrics",
+      "teamMetricsDescriptionWithTeam": "Average for {{teamName}}",
+      "teamMetricsDescription": "Team Average",
+      "performanceMetricsTitle": "Performance Metrics",
+      "activityMetricsTitle": "Activity Metrics",
+      "totalFor": "Total for {{teamName}}",
+      "teamTotal": "Team Total",
+      "tasksCompleted": "Tasks Completed",
+      "storyPoints": "Story Points",
+      "codeQuality": "Code Quality",
+      "bugsFixed": "Bugs Fixed",
+      "commits": "Commits",
+      "pullRequests": "Pull Requests",
+      "codeReviews": "Code Reviews",
+      "deployments": "Deployments",
+      "noPerformanceData": "No performance metrics available yet",
+      "noActivityData": "No activity metrics available yet"
+    },
+    "trends": {
+      "title": "SPACE Development Over Time",
+      "trendFor": "Trend for {{teamName}}",
+      "teamTrend": "Team Trend",
+      "noDataYet": "Not enough data for trend analysis yet. Fill out multiple surveys across several sprints."
+    },
     "toast": {
       "noTeamTitle": "Notice",
       "noTeamDescription": "You are not assigned to a team",
