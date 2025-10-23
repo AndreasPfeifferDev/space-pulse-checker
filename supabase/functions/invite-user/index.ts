@@ -85,7 +85,7 @@ serve(async (req: Request) => {
 
     // Get the origin from the request to construct the redirect URL
     const origin = req.headers.get("origin") || req.headers.get("referer")?.split("/").slice(0, 3).join("/");
-    const redirectUrl = origin ? `${origin}/auth?invited=true` : `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify`;
+    const redirectUrl = origin ? `${origin}/auth` : `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify`;
     
     console.log("Redirect URL:", redirectUrl);
 
