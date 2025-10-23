@@ -20,9 +20,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Mail, Send } from "lucide-react";
+import { Mail, Send, Ban, UserCheck } from "lucide-react";
 
 interface Team {
   id: string;
@@ -37,6 +47,7 @@ interface UserProfile {
   invitation_accepted_at: string | null;
   teams: { name: string } | null;
   user_roles: { role: string }[];
+  banned_until: string | null;
 }
 
 const UserManagement = () => {
@@ -45,6 +56,9 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [inviting, setInviting] = useState(false);
   const [resendingId, setResendingId] = useState<string | null>(null);
+  const [banningId, setBanningId] = useState<string | null>(null);
+  const [banDialogOpen, setBanDialogOpen] = useState(false);
+  const [userToBan, setUserToBan] = useState<{ id: string; email: string; action: "ban" | "unban" } | null>(null);
   
   // Invite form state
   const [inviteEmail, setInviteEmail] = useState("");
@@ -72,10 +86,18 @@ const UserManagement = () => {
       const profiles = profilesResult.data || [];
       const roles = rolesResult.data || [];
       
-      const usersWithRoles = profiles.map(profile => ({
-        ...profile,
-        user_roles: roles.filter(r => r.user_id === profile.id).map(r => ({ role: r.role }))
-      }));
+      // Fetch auth users data to get ban status
+      const { data: authData } = await supabase.auth.admin.listUsers();
+      const authUsers = authData?.users || [];
+      
+      const usersWithRoles = profiles.map(profile => {
+        const authUser = authUsers.find(au => au.id === profile.id);
+        return {
+          ...profile,
+          user_roles: roles.filter(r => r.user_id === profile.id).map(r => ({ role: r.role })),
+          banned_until: (authUser as any)?.banned_until || null
+        };
+      });
 
       setUsers(usersWithRoles);
       setTeams(teamsResult.data || []);
@@ -222,6 +244,70 @@ const UserManagement = () => {
     }
   };
 
+  const handleBanDialogOpen = (userId: string, email: string, isBanned: boolean) => {
+    setUserToBan({
+      id: userId,
+      email: email,
+      action: isBanned ? "unban" : "ban"
+    });
+    setBanDialogOpen(true);
+  };
+
+  const handleBanUser = async () => {
+    if (!userToBan) return;
+
+    setBanningId(userToBan.id);
+    setBanDialogOpen(false);
+    
+    try {
+      const { error } = await supabase.functions.invoke('manage-user-status', {
+        body: {
+          userId: userToBan.id,
+          action: userToBan.action,
+        },
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: t('account.success'),
+        description: userToBan.action === "ban" 
+          ? "User has been banned successfully" 
+          : "User has been activated successfully",
+      });
+      
+      loadData();
+    } catch (error: any) {
+      toast({
+        title: t('account.error'),
+        description: error.message || `Failed to ${userToBan.action} user`,
+        variant: "destructive",
+      });
+    } finally {
+      setBanningId(null);
+      setUserToBan(null);
+    }
+  };
+
+  const getUserStatus = (user: UserProfile) => {
+    if (user.banned_until) {
+      return <Badge variant="destructive" className="flex items-center gap-1">
+        <Ban className="h-3 w-3" />
+        Banned
+      </Badge>;
+    }
+    if (user.invitation_accepted_at) {
+      return <Badge variant="default" className="flex items-center gap-1">
+        <UserCheck className="h-3 w-3" />
+        Active
+      </Badge>;
+    }
+    return <Badge variant="default" className="flex items-center gap-1">
+      <UserCheck className="h-3 w-3" />
+      Active
+    </Badge>;
+  };
+
   const getInvitationStatus = (user: UserProfile) => {
     if (user.invitation_accepted_at) {
       return <Badge variant="default">{t('admin.statusActive')}</Badge>;
@@ -318,7 +404,8 @@ const UserManagement = () => {
                   <TableHead>{t('auth.email')}</TableHead>
                   <TableHead>{t('account.team')}</TableHead>
                   <TableHead>Role</TableHead>
-                  <TableHead>{t('admin.status')}</TableHead>
+                  <TableHead>User Status</TableHead>
+                  <TableHead>Invitation</TableHead>
                   <TableHead>{t('admin.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -326,14 +413,16 @@ const UserManagement = () => {
                 {users.map((user) => {
                   const isAdmin = user.user_roles.some((r) => r.role === 'admin');
                   const isPending = user.invitation_sent_at && !user.invitation_accepted_at;
+                  const isBanned = !!user.banned_until;
                   
                   return (
-                    <TableRow key={user.id}>
+                    <TableRow key={user.id} className={isBanned ? "opacity-60" : ""}>
                       <TableCell className="font-medium">{user.email}</TableCell>
                       <TableCell>
                         <Select
                           value={user.team_id || "none"}
                           onValueChange={(value) => handleTeamChange(user.id, value)}
+                          disabled={isBanned}
                         >
                           <SelectTrigger className="w-[180px]">
                             <SelectValue />
@@ -353,30 +442,52 @@ const UserManagement = () => {
                           size="sm"
                           variant={isAdmin ? "default" : "outline"}
                           onClick={() => handleRoleToggle(user.id, 'admin', isAdmin)}
+                          disabled={isBanned}
                         >
                           {isAdmin ? "Remove Admin" : "Make Admin"}
                         </Button>
                       </TableCell>
+                      <TableCell>{getUserStatus(user)}</TableCell>
                       <TableCell>{getInvitationStatus(user)}</TableCell>
                       <TableCell>
-                        {isPending && (
+                        <div className="flex items-center gap-2">
+                          {!isBanned && isPending && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleResendInvitation(user.id, user.email)}
+                              disabled={resendingId === user.id}
+                            >
+                              <Mail className="mr-2 h-4 w-4" />
+                              {resendingId === user.id ? t('admin.resending') : t('admin.resendInvitation')}
+                            </Button>
+                          )}
                           <Button
                             size="sm"
-                            variant="ghost"
-                            onClick={() => handleResendInvitation(user.id, user.email)}
-                            disabled={resendingId === user.id}
+                            variant={isBanned ? "default" : "destructive"}
+                            onClick={() => handleBanDialogOpen(user.id, user.email, isBanned)}
+                            disabled={banningId === user.id}
                           >
-                            <Mail className="mr-2 h-4 w-4" />
-                            {resendingId === user.id ? t('admin.resending') : t('admin.resendInvitation')}
+                            {isBanned ? (
+                              <>
+                                <UserCheck className="mr-2 h-4 w-4" />
+                                {banningId === user.id ? "Activating..." : "Activate"}
+                              </>
+                            ) : (
+                              <>
+                                <Ban className="mr-2 h-4 w-4" />
+                                {banningId === user.id ? "Banning..." : "Ban User"}
+                              </>
+                            )}
                           </Button>
-                        )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
                 })}
                 {users.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
                       No users found
                     </TableCell>
                   </TableRow>
@@ -386,6 +497,46 @@ const UserManagement = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Ban/Unban Confirmation Dialog */}
+      <AlertDialog open={banDialogOpen} onOpenChange={setBanDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {userToBan?.action === "ban" ? "Ban User" : "Activate User"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {userToBan?.action === "ban" ? (
+                <>
+                  Are you sure you want to ban <strong>{userToBan?.email}</strong>?
+                  <br /><br />
+                  This will:
+                  <ul className="list-disc list-inside mt-2 space-y-1">
+                    <li>Immediately prevent them from logging in</li>
+                    <li>Preserve all their data and history</li>
+                    <li>Can be reversed by activating the user again</li>
+                  </ul>
+                </>
+              ) : (
+                <>
+                  Are you sure you want to activate <strong>{userToBan?.email}</strong>?
+                  <br /><br />
+                  This will allow them to log in again and access the system.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleBanUser}
+              className={userToBan?.action === "ban" ? "bg-destructive hover:bg-destructive/90" : ""}
+            >
+              {userToBan?.action === "ban" ? "Ban User" : "Activate User"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
