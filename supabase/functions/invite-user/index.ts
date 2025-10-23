@@ -90,36 +90,58 @@ serve(async (req: Request) => {
     console.log("Redirect URL:", redirectUrl);
 
     // Check if user already exists
-    const { data: existingUser } = await supabaseAdmin.auth.admin.listUsers();
-    const userExists = existingUser?.users.some((u) => u.email === email);
+    const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
+    const existingUser = existingUsers?.users.find((u) => u.email === email);
 
-    if (userExists) {
-      return new Response(
-        JSON.stringify({ error: "User with this email already exists" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
+    let inviteData;
+    let isResend = false;
+    let userId: string;
+
+    if (existingUser) {
+      // User already exists - this is a resend scenario
+      isResend = true;
+      userId = existingUser.id;
+      console.log("User already exists, sending password reset link:", userId);
+
+      // Send password reset email (which acts as invitation for existing users)
+      const { error: resetError } = await supabaseAdmin.auth.resetPasswordForEmail(email, {
+        redirectTo: redirectUrl,
+      });
+
+      if (resetError) {
+        console.error("Error sending password reset:", resetError);
+        return new Response(
+          JSON.stringify({ error: resetError.message }),
+          {
+            status: 500,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      inviteData = { user: existingUser };
+      console.log("Password reset link sent successfully");
+    } else {
+      // New user - send invitation
+      const { data: newInviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+        redirectTo: redirectUrl,
+      });
+
+      if (inviteError) {
+        console.error("Error inviting user:", inviteError);
+        return new Response(
+          JSON.stringify({ error: inviteError.message }),
+          {
+            status: 500,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      inviteData = newInviteData;
+      userId = inviteData.user.id;
+      console.log("User invited successfully:", userId);
     }
-
-    // Invite user via Supabase Auth with redirect to app's auth page
-    const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: redirectUrl,
-    });
-
-    if (inviteError) {
-      console.error("Error inviting user:", inviteError);
-      return new Response(
-        JSON.stringify({ error: inviteError.message }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    console.log("User invited successfully:", inviteData.user.id);
 
     // Get team name if teamId provided
     let teamName = "No team assigned";
@@ -133,31 +155,66 @@ serve(async (req: Request) => {
     }
 
     // Update profile with team and invitation timestamp
+    const profileUpdateData: any = {
+      invitation_sent_at: new Date().toISOString(),
+    };
+    
+    // Only update team_id for new users or if teamId is provided
+    if (teamId || !isResend) {
+      profileUpdateData.team_id = teamId || null;
+    }
+
     const { error: profileError } = await supabaseAdmin
       .from("profiles")
-      .update({
-        team_id: teamId || null,
-        invitation_sent_at: new Date().toISOString(),
-      })
-      .eq("id", inviteData.user.id);
+      .update(profileUpdateData)
+      .eq("id", userId);
 
     if (profileError) {
       console.error("Error updating profile:", profileError);
     }
 
-    // Add user role
-    const { error: roleError } = await supabaseAdmin
-      .from("user_roles")
-      .insert({
-        user_id: inviteData.user.id,
-        role: role,
-      });
+    // Add or update user role
+    if (!isResend) {
+      // For new users, insert the role
+      const { error: roleError } = await supabaseAdmin
+        .from("user_roles")
+        .insert({
+          user_id: userId,
+          role: role,
+        });
 
-    if (roleError) {
-      console.error("Error adding user role:", roleError);
+      if (roleError) {
+        console.error("Error adding user role:", roleError);
+      }
+    } else {
+      // For resends, check if role needs to be updated
+      const { data: existingRoles } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId);
+
+      const hasRole = existingRoles?.some((r) => r.role === role);
+      
+      if (!hasRole) {
+        // Add the role if it doesn't exist
+        const { error: roleError } = await supabaseAdmin
+          .from("user_roles")
+          .insert({
+            user_id: userId,
+            role: role,
+          });
+
+        if (roleError) {
+          console.error("Error adding user role:", roleError);
+        }
+      }
     }
 
-    // Send custom invitation email via Resend using fetch
+    // Send custom invitation email via Resend
+    const emailSubject = isResend 
+      ? "Reminder: Complete your SPACE Metrics Tool setup" 
+      : "You're invited to join the SPACE Metrics Tool";
+    
     const emailHtml = `
       <!DOCTYPE html>
       <html>
@@ -168,14 +225,16 @@ serve(async (req: Request) => {
         <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px;">
           <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
             <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; text-align: center;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 28px;">You're Invited!</h1>
+              <h1 style="color: #ffffff; margin: 0; font-size: 28px;">${isResend ? "Reminder" : "You're Invited!"}</h1>
             </div>
             
             <div style="padding: 40px 30px;">
               <p style="color: #333333; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">Hello,</p>
               
               <p style="color: #333333; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
-                You've been invited to join the <strong>SPACE Metrics Tool</strong> – a platform designed to measure and improve developer productivity and satisfaction using the SPACE framework (Satisfaction, Performance, Activity, Communication, and Efficiency).
+                ${isResend 
+                  ? "This is a reminder to complete your account setup for the <strong>SPACE Metrics Tool</strong>." 
+                  : "You've been invited to join the <strong>SPACE Metrics Tool</strong> – a platform designed to measure and improve developer productivity and satisfaction using the SPACE framework (Satisfaction, Performance, Activity, Communication, and Efficiency)."}
               </p>
               
               <div style="background-color: #f8f9fa; border-left: 4px solid #667eea; padding: 20px; margin: 30px 0;">
@@ -186,7 +245,9 @@ serve(async (req: Request) => {
               </div>
               
               <p style="color: #333333; font-size: 16px; line-height: 1.6; margin-bottom: 30px;">
-                To get started, please click the button below to set up your account and create your password:
+                ${isResend 
+                  ? "Click the link in the authentication email you'll receive shortly to set up your password and access your account." 
+                  : "To get started, please click the button below to set up your account and create your password:"}
               </p>
               
               <div style="text-align: center; margin: 40px 0;">
@@ -204,7 +265,7 @@ serve(async (req: Request) => {
               <div style="margin: 30px 0;">
                 <h3 style="color: #333333; font-size: 18px; margin-bottom: 15px;">What's next?</h3>
                 <ol style="color: #555555; font-size: 15px; line-height: 1.8; padding-left: 20px;">
-                  <li>Click the link above</li>
+                  <li>Check your email for the setup link</li>
                   <li>Create your secure password</li>
                   <li>Start accessing team metrics and surveys</li>
                   <li>You'll receive regular survey reminders to provide feedback on your team's productivity</li>
@@ -241,7 +302,7 @@ serve(async (req: Request) => {
         body: JSON.stringify({
           from: "SPACE Metrics <onboarding@resend.dev>",
           to: [email],
-          subject: "You're invited to join the SPACE Metrics Tool",
+          subject: emailSubject,
           html: emailHtml,
         }),
       });
@@ -261,7 +322,10 @@ serve(async (req: Request) => {
       JSON.stringify({ 
         success: true, 
         user: inviteData.user,
-        message: "User invited successfully" 
+        isResend: isResend,
+        message: isResend 
+          ? "Password reset link sent successfully" 
+          : "User invited successfully"
       }),
       {
         status: 200,
