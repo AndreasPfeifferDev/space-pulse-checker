@@ -83,6 +83,12 @@ serve(async (req: Request) => {
 
     console.log("Inviting user:", { email, teamId, role });
 
+    // Get the origin from the request to construct the redirect URL
+    const origin = req.headers.get("origin") || req.headers.get("referer")?.split("/").slice(0, 3).join("/");
+    const redirectUrl = origin ? `${origin}/auth?invited=true` : `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify`;
+    
+    console.log("Redirect URL:", redirectUrl);
+
     // Check if user already exists
     const { data: existingUser } = await supabaseAdmin.auth.admin.listUsers();
     const userExists = existingUser?.users.some((u) => u.email === email);
@@ -97,9 +103,9 @@ serve(async (req: Request) => {
       );
     }
 
-    // Invite user via Supabase Auth
+    // Invite user via Supabase Auth with redirect to app's auth page
     const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify`,
+      redirectTo: redirectUrl,
     });
 
     if (inviteError) {
