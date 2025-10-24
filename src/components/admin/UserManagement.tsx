@@ -324,72 +324,6 @@ const UserManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Invite User Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" />
-            {t('admin.inviteUser')}
-          </CardTitle>
-          <CardDescription>{t('admin.inviteUserDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleInviteUser} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">{t('auth.email')}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="user@example.com"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  required
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="team">{t('admin.selectTeam')}</Label>
-                <Select value={inviteTeam} onValueChange={setInviteTeam}>
-                  <SelectTrigger id="team">
-                    <SelectValue placeholder={t('admin.selectTeam')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No team</SelectItem>
-                    {teams.map((team) => (
-                      <SelectItem key={team.id} value={team.id}>
-                        {team.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="role">{t('admin.selectRole')}</Label>
-                <Select value={inviteRole} onValueChange={setInviteRole}>
-                  <SelectTrigger id="role">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="user">User</SelectItem>
-                    <SelectItem value="moderator">Moderator</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="flex items-end">
-                <Button type="submit" disabled={inviting} className="w-full">
-                  <Send className="mr-2 h-4 w-4" />
-                  {inviting ? t('admin.inviting') : t('admin.inviteButton')}
-                </Button>
-              </div>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
       {/* Users List */}
       <Card>
         <CardHeader>
@@ -404,15 +338,13 @@ const UserManagement = () => {
                   <TableHead>{t('auth.email')}</TableHead>
                   <TableHead>{t('account.team')}</TableHead>
                   <TableHead>Role</TableHead>
-                  <TableHead>User Status</TableHead>
-                  <TableHead>Invitation</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>{t('admin.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {users.map((user) => {
                   const isAdmin = user.user_roles.some((r) => r.role === 'admin');
-                  const isPending = user.invitation_sent_at && !user.invitation_accepted_at;
                   const isBanned = !!user.banned_until;
                   
                   return (
@@ -448,46 +380,32 @@ const UserManagement = () => {
                         </Button>
                       </TableCell>
                       <TableCell>{getUserStatus(user)}</TableCell>
-                      <TableCell>{getInvitationStatus(user)}</TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-2">
-                          {!isBanned && isPending && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleResendInvitation(user.id, user.email)}
-                              disabled={resendingId === user.id}
-                            >
-                              <Mail className="mr-2 h-4 w-4" />
-                              {resendingId === user.id ? t('admin.resending') : t('admin.resendInvitation')}
-                            </Button>
+                        <Button
+                          size="sm"
+                          variant={isBanned ? "default" : "destructive"}
+                          onClick={() => handleBanDialogOpen(user.id, user.email, isBanned)}
+                          disabled={banningId === user.id}
+                        >
+                          {isBanned ? (
+                            <>
+                              <UserCheck className="mr-2 h-4 w-4" />
+                              {banningId === user.id ? "Activating..." : "Activate"}
+                            </>
+                          ) : (
+                            <>
+                              <Ban className="mr-2 h-4 w-4" />
+                              {banningId === user.id ? "Banning..." : "Ban User"}
+                            </>
                           )}
-                          <Button
-                            size="sm"
-                            variant={isBanned ? "default" : "destructive"}
-                            onClick={() => handleBanDialogOpen(user.id, user.email, isBanned)}
-                            disabled={banningId === user.id}
-                          >
-                            {isBanned ? (
-                              <>
-                                <UserCheck className="mr-2 h-4 w-4" />
-                                {banningId === user.id ? "Activating..." : "Activate"}
-                              </>
-                            ) : (
-                              <>
-                                <Ban className="mr-2 h-4 w-4" />
-                                {banningId === user.id ? "Banning..." : "Ban User"}
-                              </>
-                            )}
-                          </Button>
-                        </div>
+                        </Button>
                       </TableCell>
                     </TableRow>
                   );
                 })}
                 {users.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
                       No users found
                     </TableCell>
                   </TableRow>

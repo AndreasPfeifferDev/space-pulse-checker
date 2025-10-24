@@ -1,3 +1,17 @@
+/**
+ * DEPRECATED: This edge function is deprecated in favor of the team join code system.
+ * 
+ * The email-based invitation system was replaced because Lovable Cloud's email authentication
+ * bridge intercepts all authentication emails and routes them through a Lovable login page,
+ * which creates a poor user experience.
+ * 
+ * The new team join code system (using validate-join-code and apply-join-code functions)
+ * allows users to sign up directly with a join code, bypassing email authentication entirely.
+ * 
+ * This function is kept for reference and backwards compatibility but should not be used
+ * for new invitations.
+ */
+
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 

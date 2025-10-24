@@ -14,6 +14,13 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [isInvited, setIsInvited] = useState(false);
   const [invitationProcessed, setInvitationProcessed] = useState(false);
+  const [joinCode, setJoinCode] = useState("");
+  const [codeValidation, setCodeValidation] = useState<{
+    valid: boolean;
+    team_name?: string;
+    error?: string;
+  }>({ valid: false });
+  const [activeTab, setActiveTab] = useState("signin");
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -124,12 +131,31 @@ const Auth = () => {
     }
   };
 
+  const validateJoinCode = async () => {
+    if (!joinCode) {
+      setCodeValidation({ valid: false });
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.functions.invoke("validate-join-code", {
+        body: { code: joinCode },
+      });
+
+      if (error) throw error;
+
+      setCodeValidation(data);
+    } catch (error: any) {
+      setCodeValidation({ valid: false, error: "Failed to validate code" });
+    }
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data: authData, error: authError } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -137,12 +163,33 @@ const Auth = () => {
         },
       });
 
-      if (error) throw error;
+      if (authError) throw authError;
 
-      toast({
-        title: "Registrierung erfolgreich",
-        description: "Sie können sich jetzt anmelden.",
-      });
+      // Apply join code if provided
+      if (joinCode && authData.user) {
+        const { data: codeData, error: codeError } = await supabase.functions.invoke(
+          "apply-join-code",
+          {
+            body: { code: joinCode, user_id: authData.user.id },
+          }
+        );
+
+        if (codeError) {
+          console.error("Failed to apply join code:", codeError);
+        } else if (codeData?.success) {
+          toast({
+            title: "Registrierung erfolgreich",
+            description: `Willkommen im Team: ${codeData.team_name}`,
+          });
+        }
+      } else {
+        toast({
+          title: "Registrierung erfolgreich",
+          description: "Sie können sich jetzt anmelden.",
+        });
+      }
+
+      setActiveTab("signin");
     } catch (error: any) {
       toast({
         title: "Registrierung fehlgeschlagen",
@@ -217,7 +264,7 @@ const Auth = () => {
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           ) : (
-            <Tabs defaultValue="signin" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="signin">Anmelden</TabsTrigger>
                 <TabsTrigger value="signup">Registrieren</TabsTrigger>
@@ -273,6 +320,27 @@ const Auth = () => {
                     required
                     minLength={6}
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="join-code">Team Join Code (Optional)</Label>
+                  <Input
+                    id="join-code"
+                    type="text"
+                    placeholder="TEAM-XXXX-YYYY"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    onBlur={validateJoinCode}
+                  />
+                  {codeValidation.valid && codeValidation.team_name && (
+                    <p className="text-sm text-green-600">
+                      ✓ Joining: {codeValidation.team_name}
+                    </p>
+                  )}
+                  {codeValidation.error && (
+                    <p className="text-sm text-destructive">
+                      {codeValidation.error}
+                    </p>
+                  )}
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "Wird registriert..." : "Registrieren"}
