@@ -85,63 +85,35 @@ serve(async (req: Request) => {
 
     // Get the origin from the request to construct the redirect URL
     const origin = req.headers.get("origin") || req.headers.get("referer")?.split("/").slice(0, 3).join("/");
-    const redirectUrl = origin ? `${origin}/auth` : `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify`;
+    const redirectUrl = origin ? `${origin}/auth?invited=true` : `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify`;
     
     console.log("Redirect URL:", redirectUrl);
 
-    // Check if user already exists
+    // Check if user already exists (for logging/email content purposes)
     const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
     const existingUser = existingUsers?.users.find((u) => u.email === email);
+    const isResend = !!existingUser;
 
-    let inviteData;
-    let isResend = false;
-    let userId: string;
+    // Always use inviteUserByEmail - works for both new and existing users
+    console.log(isResend ? "Resending invitation to existing user" : "Inviting new user");
+    
+    const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+      redirectTo: redirectUrl,
+    });
 
-    if (existingUser) {
-      // User already exists - this is a resend scenario
-      isResend = true;
-      userId = existingUser.id;
-      console.log("User already exists, sending password reset link:", userId);
-
-      // Send password reset email (which acts as invitation for existing users)
-      const { error: resetError } = await supabaseAdmin.auth.resetPasswordForEmail(email, {
-        redirectTo: redirectUrl,
-      });
-
-      if (resetError) {
-        console.error("Error sending password reset:", resetError);
-        return new Response(
-          JSON.stringify({ error: resetError.message }),
-          {
-            status: 500,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
-        );
-      }
-
-      inviteData = { user: existingUser };
-      console.log("Password reset link sent successfully");
-    } else {
-      // New user - send invitation
-      const { data: newInviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-        redirectTo: redirectUrl,
-      });
-
-      if (inviteError) {
-        console.error("Error inviting user:", inviteError);
-        return new Response(
-          JSON.stringify({ error: inviteError.message }),
-          {
-            status: 500,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
-        );
-      }
-
-      inviteData = newInviteData;
-      userId = inviteData.user.id;
-      console.log("User invited successfully:", userId);
+    if (inviteError) {
+      console.error("Error inviting user:", inviteError);
+      return new Response(
+        JSON.stringify({ error: inviteError.message }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
     }
+
+    const userId = inviteData.user.id;
+    console.log("Invitation sent successfully:", userId);
 
     // Get team name if teamId provided
     let teamName = "No team assigned";

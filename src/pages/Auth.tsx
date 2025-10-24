@@ -18,23 +18,19 @@ const Auth = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Check if user arrived via invitation or password reset link
+    // Check if user arrived via invitation link
     const params = new URLSearchParams(window.location.search);
     const invited = params.get("invited") === "true";
     const tokenHash = window.location.hash;
     
-    // Check for recovery token (password reset) in the URL hash
-    const isRecovery = tokenHash.includes('type=recovery');
-    
-    if ((invited || isRecovery) && tokenHash) {
+    if (invited && tokenHash) {
       setIsInvited(true);
-      // Process the token (works for both invitation and password reset)
       handleInvitationToken(tokenHash);
     }
 
     // Check if user is already logged in
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session && !invited && !isRecovery) {
+      if (session && !invited) {
         navigate("/");
       }
     });
