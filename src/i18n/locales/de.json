@@ -17,7 +17,8 @@
     "password": "Passwort",
     "signInButton": "Anmelden",
     "signUpButton": "Registrieren",
-    "loading": "Lädt..."
+    "loading": "Lädt...",
+    "joinCodeLabel": "Team-Beitrittscode (Optional)"
   },
   "account": {
     "title": "Account-Einstellungen",
@@ -228,7 +229,11 @@
       "deactivated": "Code deaktiviert",
       "activated": "Code aktiviert",
       "confirmDelete": "Möchten Sie diesen Code wirklich löschen?",
-      "deleted": "Code erfolgreich gelöscht"
+      "deleted": "Code erfolgreich gelöscht",
+      "duration1Day": "1 Tag",
+      "duration7Days": "7 Tage",
+      "duration30Days": "30 Tage",
+      "duration1Year": "1 Jahr"
     },
     "teams": "Teams",
     "users": "Benutzer",
@@ -430,7 +435,11 @@
     "role": "Rolle",
     "status": "Status",
     "actions": "Aktionen",
-    "error": "Fehler"
+    "error": "Fehler",
+    "roleUser": "Benutzer",
+    "roleAdmin": "Admin",
+    "active": "Aktiv",
+    "inactive": "Inaktiv"
   },
   "toast": {
     "error": "Fehler",

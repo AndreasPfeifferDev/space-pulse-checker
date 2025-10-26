@@ -200,8 +200,8 @@ export const TeamJoinCodes = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="user">User</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="user">{t("common.roleUser")}</SelectItem>
+                  <SelectItem value="admin">{t("common.roleAdmin")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -218,10 +218,10 @@ export const TeamJoinCodes = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">1 day</SelectItem>
-                  <SelectItem value="7">7 days</SelectItem>
-                  <SelectItem value="30">30 days</SelectItem>
-                  <SelectItem value="365">1 year</SelectItem>
+                  <SelectItem value="1">{t("admin.joinCodes.duration1Day")}</SelectItem>
+                  <SelectItem value="7">{t("admin.joinCodes.duration7Days")}</SelectItem>
+                  <SelectItem value="30">{t("admin.joinCodes.duration30Days")}</SelectItem>
+                  <SelectItem value="365">{t("admin.joinCodes.duration1Year")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -285,7 +285,7 @@ export const TeamJoinCodes = () => {
                         code.is_active ? "text-green-600" : "text-muted-foreground"
                       }
                     >
-                      {code.is_active ? "Active" : "Inactive"}
+                      {code.is_active ? t("common.active") : t("common.inactive")}
                     </span>
                   </TableCell>
                   <TableCell>
