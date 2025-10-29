@@ -18,17 +18,8 @@ const ActionItemBoard = ({ teamId, sprintDate, onCreateNew }: ActionItemBoardPro
   const language = i18n.language as 'de' | 'en';
   
   // Use React Query hook for data fetching
-  const { data: items = [], isLoading: loading, error } = useActionItems(teamId, sprintDate);
+  const { data: items = [], isLoading: loading } = useActionItems(teamId, sprintDate);
   const updateStatusMutation = useUpdateActionItemStatus();
-
-  // Handle query errors
-  if (error) {
-    toast({
-      title: t('toast.error'),
-      description: t('sprint.toastLoadError'),
-      variant: 'destructive'
-    });
-  }
 
   const handleStatusChange = async (itemId: string, newStatus: 'todo' | 'in_progress' | 'done') => {
     updateStatusMutation.mutate(
