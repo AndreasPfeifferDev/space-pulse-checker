@@ -88,23 +88,38 @@ const Dashboard = () => {
       setTeamName((profile.teams as any)?.name || "");
       setTeamId(profile.team_id);
 
-      // Load SPACE scores
-      const userScores = await getUserSpaceScores(user.id);
+      // Load all data in parallel for maximum performance
+      const [
+        userScores,
+        teamScores,
+        trend,
+        { data: userResponses },
+        { data: teamResponses },
+        { data: manualMetrics }
+      ] = await Promise.all([
+        getUserSpaceScores(user.id),
+        getTeamSpaceScores(profile.team_id),
+        getTeamScoreTrend(profile.team_id),
+        supabase
+          .from('survey_responses')
+          .select('satisfaction_score, wellbeing_score, collaboration_quality, communication_effectiveness, information_accessibility, meeting_efficiency, workflow_efficiency, tool_effectiveness')
+          .eq('user_id', user.id),
+        supabase
+          .from('survey_responses')
+          .select('satisfaction_score, wellbeing_score, collaboration_quality, communication_effectiveness, information_accessibility, meeting_efficiency, workflow_efficiency, tool_effectiveness')
+          .eq('team_id', profile.team_id),
+        supabase
+          .from('manual_metrics')
+          .select('*')
+          .eq('team_id', profile.team_id)
+      ]);
+
+      // Set SPACE scores
       setUserSpaceScores(userScores);
-
-      const teamScores = await getTeamSpaceScores(profile.team_id);
       setTeamSpaceScores(teamScores);
-
-      // Load trend data
-      const trend = await getTeamScoreTrend(profile.team_id);
       setTrendData(trend);
 
-      // Get user's own responses
-      const { data: userResponses } = await supabase
-        .from('survey_responses')
-        .select('satisfaction_score, wellbeing_score, collaboration_quality, communication_effectiveness, information_accessibility, meeting_efficiency, workflow_efficiency, tool_effectiveness')
-        .eq('user_id', user.id);
-
+      // Process user responses
       if (userResponses && userResponses.length > 0) {
         const avgSat = userResponses.reduce((sum, r) => sum + r.satisfaction_score, 0) / userResponses.length;
         const avgWell = userResponses.reduce((sum, r) => sum + r.wellbeing_score, 0) / userResponses.length;
@@ -128,12 +143,7 @@ const Dashboard = () => {
         });
       }
 
-      // Get team aggregates
-      const { data: teamResponses } = await supabase
-        .from('survey_responses')
-        .select('satisfaction_score, wellbeing_score, collaboration_quality, communication_effectiveness, information_accessibility, meeting_efficiency, workflow_efficiency, tool_effectiveness')
-        .eq('team_id', profile.team_id);
-
+      // Process team responses
       if (teamResponses && teamResponses.length > 0) {
         const avgSat = teamResponses.reduce((sum, r) => sum + r.satisfaction_score, 0) / teamResponses.length;
         const avgWell = teamResponses.reduce((sum, r) => sum + r.wellbeing_score, 0) / teamResponses.length;
@@ -157,11 +167,7 @@ const Dashboard = () => {
         });
       }
 
-      // Get manual metrics for the team
-      const { data: manualMetrics } = await supabase
-        .from('manual_metrics')
-        .select('*')
-        .eq('team_id', profile.team_id);
+      // Process manual metrics
 
       if (manualMetrics && manualMetrics.length > 0) {
         const totals = manualMetrics.reduce(
