@@ -259,6 +259,71 @@ export async function getUserSpaceScores(
       return null;
     }
 
+    // Get user's team_id to fetch team manual metrics
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('team_id')
+      .eq('id', userId)
+      .maybeSingle();
+
+    // Fetch team manual metrics for performance and activity
+    let performanceScore = 0;
+    let activityScore = 0;
+
+    if (profile?.team_id) {
+      const targetSprintDate = sprintDate || surveyData.sprint_date;
+      
+      const { data: metricsData } = await supabase
+        .from('manual_metrics')
+        .select('*')
+        .eq('team_id', profile.team_id)
+        .eq('sprint_date', targetSprintDate)
+        .is('deleted_at', null);
+
+      if (metricsData && metricsData.length > 0) {
+        let totalTasks = 0;
+        let totalPoints = 0;
+        let avgQuality = 0;
+        let totalBugs = 0;
+        let totalCommits = 0;
+        let totalPRs = 0;
+        let totalReviews = 0;
+        let totalDeploys = 0;
+        let qualityCount = 0;
+
+        metricsData.forEach(m => {
+          totalTasks += m.tasks_completed || 0;
+          totalPoints += m.story_points_completed || 0;
+          totalBugs += m.bugs_fixed || 0;
+          totalCommits += m.commits_count || 0;
+          totalPRs += m.pull_requests_count || 0;
+          totalReviews += m.code_reviews_count || 0;
+          totalDeploys += m.deployments_count || 0;
+          if (m.code_quality_score) {
+            avgQuality += m.code_quality_score;
+            qualityCount++;
+          }
+        });
+        
+        if (qualityCount > 0) {
+          avgQuality = avgQuality / qualityCount;
+        }
+
+        // Get team size (number of survey responses for this sprint)
+        const { data: teamSurveys } = await supabase
+          .from('survey_responses')
+          .select('user_id')
+          .eq('team_id', profile.team_id)
+          .eq('sprint_date', targetSprintDate)
+          .is('deleted_at', null);
+
+        const teamSize = teamSurveys?.length || 1;
+
+        performanceScore = calculatePerformanceScore(totalTasks, totalPoints, avgQuality, totalBugs, teamSize);
+        activityScore = calculateActivityScore(totalCommits, totalPRs, totalReviews, totalDeploys, teamSize);
+      }
+    }
+
     // Calculate dimension scores
     const satisfactionScore = calculateSatisfactionScore(
       surveyData.satisfaction_score,
@@ -277,11 +342,10 @@ export async function getUserSpaceScores(
       surveyData.meeting_efficiency
     );
 
-    // For individual users, performance and activity come from team metrics
     const scores: Omit<SpaceScores, 'overall'> = {
       satisfaction: createDimensionScore('satisfaction', 'Satisfaction & Wellbeing', satisfactionScore),
-      performance: createDimensionScore('performance', 'Performance', 0),
-      activity: createDimensionScore('activity', 'Activity', 0),
+      performance: createDimensionScore('performance', 'Performance', performanceScore),
+      activity: createDimensionScore('activity', 'Activity', activityScore),
       communication: createDimensionScore('communication', 'Communication & Collaboration', communicationScore),
       efficiency: createDimensionScore('efficiency', 'Efficiency & Flow', efficiencyScore)
     };

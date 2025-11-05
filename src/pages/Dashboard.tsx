@@ -245,23 +245,9 @@ const Dashboard = () => {
           </TabsList>
 
           <TabsContent value="space" className="space-y-6">
-            {userSpaceScores && (
-              <>
-                <h2 className="text-2xl font-semibold">{t('dashboard.userScores')}</h2>
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  <SpaceScoreCard dimension={userSpaceScores.satisfaction} showTrend />
-                  <SpaceScoreCard dimension={userSpaceScores.performance} showTrend />
-                  <SpaceScoreCard dimension={userSpaceScores.activity} showTrend />
-                  <SpaceScoreCard dimension={userSpaceScores.communication} showTrend />
-                  <SpaceScoreCard dimension={userSpaceScores.efficiency} showTrend />
-                </div>
-                <SpaceScoreChart scores={userSpaceScores} title={t('dashboard.userDimensions')} description={t('dashboard.personalOverview')} />
-              </>
-            )}
-
             {teamSpaceScores && (
               <>
-                <h2 className="text-2xl font-semibold mt-8">{t('dashboard.teamScores')}</h2>
+                <h2 className="text-2xl font-semibold">{t('dashboard.teamScores')}</h2>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   <SpaceScoreCard dimension={teamSpaceScores.satisfaction} showTrend />
                   <SpaceScoreCard dimension={teamSpaceScores.performance} showTrend />
@@ -274,6 +260,20 @@ const Dashboard = () => {
                   title={`${t('dashboard.teamDimensions')}${teamName ? ` - ${teamName}` : ''}`}
                   description={t('dashboard.teamOverview')} 
                 />
+              </>
+            )}
+
+            {userSpaceScores && (
+              <>
+                <h2 className="text-2xl font-semibold mt-8">{t('dashboard.userScores')}</h2>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <SpaceScoreCard dimension={userSpaceScores.satisfaction} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.performance} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.activity} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.communication} showTrend />
+                  <SpaceScoreCard dimension={userSpaceScores.efficiency} showTrend />
+                </div>
+                <SpaceScoreChart scores={userSpaceScores} title={t('dashboard.userDimensions')} description={t('dashboard.personalOverview')} />
               </>
             )}
 
