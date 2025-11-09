@@ -81,6 +81,7 @@ export const useActionItems = (teamId: string, sprintDate?: string) => {
  */
 export const useUpdateActionItemStatus = () => {
   const queryClient = useQueryClient();
+  const { executeWithRetry } = useRetryOperation();
 
   return useMutation({
     mutationFn: async ({
@@ -90,25 +91,28 @@ export const useUpdateActionItemStatus = () => {
       itemId: string;
       newStatus: 'todo' | 'in_progress' | 'done';
     }) => {
-      const updateData: any = { status: newStatus };
+      return executeWithRetry(async () => {
+        const updateData: any = { status: newStatus };
 
-      if (newStatus === 'done') {
-        updateData.completed_at = new Date().toISOString();
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          updateData.completed_by = user.id;
+        if (newStatus === 'done') {
+          updateData.completed_at = new Date().toISOString();
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            updateData.completed_by = user.id;
+          }
+        } else if (newStatus === 'in_progress') {
+          updateData.completed_at = null;
+          updateData.completed_by = null;
         }
-      } else if (newStatus === 'in_progress') {
-        updateData.completed_at = null;
-        updateData.completed_by = null;
-      }
 
-      const { error } = await supabase
-        .from('sprint_action_items')
-        .update(updateData)
-        .eq('id', itemId);
+        const { error } = await supabase
+          .from('sprint_action_items')
+          .update(updateData)
+          .eq('id', itemId);
 
-      if (error) throw error;
+        if (error) throw error;
+        return {};
+      });
     },
     onSuccess: () => {
       // Invalidate all action items queries to refetch

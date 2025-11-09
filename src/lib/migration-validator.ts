@@ -36,11 +36,12 @@ export class MigrationValidator {
     `;
 
     try {
-      const { data, error } = await supabase.rpc('execute_validation_query', { query_text: query });
+      const { data, error } = await supabase.rpc('execute_validation_query' as any, { query_text: query }) as any;
       
       if (error) throw error;
       
-      const tablesWithoutRLS = data ? data.filter((table: any) => !table.rls_enabled) : [];
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      const tablesWithoutRLS = parsedData ? parsedData.filter((table: any) => !table.rls_enabled) : [];
       
       if (tablesWithoutRLS.length > 0) {
         return {
@@ -91,11 +92,12 @@ export class MigrationValidator {
     `;
 
     try {
-      const { data, error } = await supabase.rpc('execute_validation_query', { query_text: query });
+      const { data, error } = await supabase.rpc('execute_validation_query' as any, { query_text: query }) as any;
       
       if (error) throw error;
       
-      const invalidKeys = data ? data.filter((fk: any) => 
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      const invalidKeys = parsedData ? parsedData.filter((fk: any) => 
         !fk.foreign_table_name || fk.delete_rule === 'NO ACTION'
       ) : [];
       
@@ -111,7 +113,7 @@ export class MigrationValidator {
       return {
         passed: true,
         testName: 'Foreign Key Validation',
-        message: `Validated ${data ? data.length : 0} foreign key constraints`,
+        message: `Validated ${parsedData ? parsedData.length : 0} foreign key constraints`,
         severity: 'info',
       };
     } catch (error: any) {
@@ -147,15 +149,16 @@ export class MigrationValidator {
     `;
 
     try {
-      const { data, error } = await supabase.rpc('execute_validation_query', { query_text: query });
+      const { data, error } = await supabase.rpc('execute_validation_query' as any, { query_text: query }) as any;
       
       if (error) throw error;
       
-      if (data && data.length > 0) {
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      if (parsedData && parsedData.length > 0) {
         return {
           passed: false,
           testName: 'Foreign Key Index Check',
-          message: `Missing indexes on foreign keys: ${data.map((d: any) => `${d.table_name}.${d.column_name}`).join(', ')}`,
+          message: `Missing indexes on foreign keys: ${parsedData.map((d: any) => `${d.table_name}.${d.column_name}`).join(', ')}`,
           severity: 'warning',
         };
       }
@@ -192,11 +195,12 @@ export class MigrationValidator {
     `;
 
     try {
-      const { data, error } = await supabase.rpc('execute_validation_query', { query_text: query });
+      const { data, error } = await supabase.rpc('execute_validation_query' as any, { query_text: query }) as any;
       
       if (error) throw error;
       
-      const criticalNullable = data ? data.filter((col: any) => 
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      const criticalNullable = parsedData ? parsedData.filter((col: any) => 
         col.column_name === 'created_at' || col.column_name === 'updated_at'
       ) : [];
       
@@ -244,15 +248,16 @@ export class MigrationValidator {
     `;
 
     try {
-      const { data, error } = await supabase.rpc('execute_validation_query', { query_text: query });
+      const { data, error } = await supabase.rpc('execute_validation_query' as any, { query_text: query }) as any;
       
       if (error) throw error;
       
-      if (data && data.length > 0) {
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      if (parsedData && parsedData.length > 0) {
         return {
           passed: false,
           testName: 'Primary Key Check',
-          message: `Tables without primary keys: ${data.map((t: any) => t.table_name).join(', ')}`,
+          message: `Tables without primary keys: ${parsedData.map((t: any) => t.table_name).join(', ')}`,
           severity: 'error',
         };
       }
@@ -290,15 +295,16 @@ export class MigrationValidator {
     `;
 
     try {
-      const { data, error } = await supabase.rpc('execute_validation_query', { query_text: query });
+      const { data, error } = await supabase.rpc('execute_validation_query' as any, { query_text: query }) as any;
       
       if (error) throw error;
       
-      if (data && data.length > 0) {
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      if (parsedData && parsedData.length > 0) {
         return {
           passed: false,
           testName: 'RLS Policy Check',
-          message: `Tables without RLS policies: ${data.map((t: any) => t.tablename).join(', ')}`,
+          message: `Tables without RLS policies: ${parsedData.map((t: any) => t.tablename).join(', ')}`,
           severity: 'error',
         };
       }
