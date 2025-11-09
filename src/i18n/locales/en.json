@@ -132,6 +132,7 @@
     "title": "SPACE Metrics Survey",
     "teamLabel": "Team: {{teamName}}",
     "description": "Your responses help us improve team productivity",
+    "retrying": "Retrying...",
     "questions": {
       "satisfaction": "How satisfied are you with your work? (Satisfaction)",
       "wellbeing": "How do you rate your well-being? (Well-Being)",
@@ -194,7 +195,8 @@
       "invalidLinkDescription": "This link is invalid or expired",
       "successTitle": "Success",
       "successDescription": "Thank you for your participation!",
-      "errorTitle": "Error"
+      "errorTitle": "Error",
+      "genericError": "An error occurred. Please try again."
     }
   },
   "admin": {
@@ -309,7 +311,8 @@
         "successDeleteTitle": "Success",
         "successDeleteDescription": "Team has been deleted",
         "errorDeleteTitle": "Error",
-        "errorDeleteDescription": "Could not delete team"
+        "errorDeleteDescription": "Could not delete team",
+        "genericError": "An error occurred. Please try again."
       }
     },
     "links": {
@@ -373,6 +376,7 @@
         "deploys": "e.g. 12",
         "notes": "Additional information..."
       },
+      "retrying": "Retrying...",
       "toast": {
         "errorLoadTitle": "Error",
         "errorLoadDescription": "Could not load teams",
@@ -381,7 +385,10 @@
         "successTitle": "Success",
         "successDescription": "Metrics have been saved",
         "errorTitle": "Error",
-        "errorDescription": "Could not save metrics"
+        "errorDescription": "Could not save metrics",
+        "retryingTitle": "Connection Issue",
+        "retryingDescription": "Retrying operation (attempt {{attempt}})...",
+        "genericError": "An error occurred. Please try again."
       }
     },
     "surveyFeedback": {

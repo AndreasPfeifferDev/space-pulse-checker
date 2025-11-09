@@ -9,6 +9,7 @@ import AnonymousLinks from "@/components/admin/AnonymousLinks";
 import ManualMetrics from "@/components/admin/ManualMetrics";
 import SurveyFeedback from "@/components/admin/SurveyFeedback";
 import { TeamJoinCodes } from "@/components/admin/TeamJoinCodes";
+import { MigrationValidatorUI } from "@/components/admin/MigrationValidator";
 import Navigation from "@/components/Navigation";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
@@ -29,7 +30,7 @@ const Admin = () => {
       </div>
 
       <Tabs defaultValue="teams" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 h-auto">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 h-auto">
           <TabsTrigger value="teams" className="text-xs sm:text-sm">{t("admin.tabTeams")}</TabsTrigger>
           <TabsTrigger value="users" className="text-xs sm:text-sm">{t("admin.tabUsers")}</TabsTrigger>
           <TabsTrigger value="codes" className="text-xs sm:text-sm">{t("admin.tabJoinCodes")}</TabsTrigger>
@@ -37,6 +38,7 @@ const Admin = () => {
           <TabsTrigger value="links" className="text-xs sm:text-sm">{t("admin.tabLinks")}</TabsTrigger>
           <TabsTrigger value="metrics" className="text-xs sm:text-sm">{t("admin.tabMetrics")}</TabsTrigger>
           <TabsTrigger value="settings" className="text-xs sm:text-sm">{t("admin.tabSettings")}</TabsTrigger>
+          <TabsTrigger value="validation" className="text-xs sm:text-sm">Validation</TabsTrigger>
         </TabsList>
         
         <TabsContent value="teams" className="mt-6">
@@ -65,6 +67,10 @@ const Admin = () => {
         
         <TabsContent value="settings" className="mt-6">
           <SystemSettings />
+        </TabsContent>
+        
+        <TabsContent value="validation" className="mt-6">
+          <MigrationValidatorUI />
         </TabsContent>
       </Tabs>
       </div>

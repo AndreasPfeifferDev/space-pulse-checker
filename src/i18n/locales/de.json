@@ -132,6 +132,7 @@
     "title": "SPACE Metrics Umfrage",
     "teamLabel": "Team: {{teamName}}",
     "description": "Ihre Antworten helfen uns, die Teamproduktivität zu verbessern",
+    "retrying": "Wird wiederholt...",
     "questions": {
       "satisfaction": "Wie zufrieden sind Sie mit Ihrer Arbeit? (Satisfaction)",
       "wellbeing": "Wie schätzen Sie Ihr Wohlbefinden ein? (Well-Being)",
@@ -194,7 +195,8 @@
       "invalidLinkDescription": "Dieser Link ist ungültig oder abgelaufen",
       "successTitle": "Erfolg",
       "successDescription": "Vielen Dank für Ihre Teilnahme!",
-      "errorTitle": "Fehler"
+      "errorTitle": "Fehler",
+      "genericError": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
     }
   },
   "admin": {
@@ -309,7 +311,8 @@
         "successDeleteTitle": "Erfolg",
         "successDeleteDescription": "Team wurde gelöscht",
         "errorDeleteTitle": "Fehler",
-        "errorDeleteDescription": "Team konnte nicht gelöscht werden"
+        "errorDeleteDescription": "Team konnte nicht gelöscht werden",
+        "genericError": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
       }
     },
     "links": {
@@ -373,6 +376,7 @@
         "deploys": "z.B. 12",
         "notes": "Zusätzliche Informationen..."
       },
+      "retrying": "Wird wiederholt...",
       "toast": {
         "errorLoadTitle": "Fehler",
         "errorLoadDescription": "Teams konnten nicht geladen werden",
@@ -381,7 +385,10 @@
         "successTitle": "Erfolg",
         "successDescription": "Metriken wurden gespeichert",
         "errorTitle": "Fehler",
-        "errorDescription": "Metriken konnten nicht gespeichert werden"
+        "errorDescription": "Metriken konnten nicht gespeichert werden",
+        "retryingTitle": "Verbindungsproblem",
+        "retryingDescription": "Vorgang wird wiederholt (Versuch {{attempt}})...",
+        "genericError": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
       }
     },
     "surveyFeedback": {

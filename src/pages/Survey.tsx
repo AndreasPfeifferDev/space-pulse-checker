@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Navigation from "@/components/Navigation";
 import { ArrowLeft } from "lucide-react";
 import { z } from "zod";
+import { useRetryOperation } from "@/hooks/useRetryOperation";
 
 // Note: Validation messages use hardcoded strings since Zod schema is defined outside component
 // They will be handled in the form validation feedback
@@ -96,6 +97,11 @@ const Survey = () => {
     init();
   }, [token, navigate, toast]);
 
+  const { executeWithRetry, isRetrying } = useRetryOperation({
+    maxAttempts: 3,
+    initialDelayMs: 1000,
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -135,24 +141,32 @@ const Survey = () => {
     setSubmitting(true);
 
     try {
-      const { error } = await supabase
-        .from('survey_responses')
-        .insert({
-          user_id: user?.id || null,
-          team_id: teamId,
-          link_token: token || null,
-          satisfaction_score: parseInt(satisfaction),
-          wellbeing_score: parseInt(wellbeing),
-          collaboration_quality: parseInt(collaboration),
-          communication_effectiveness: parseInt(communication),
-          information_accessibility: parseInt(infoAccess),
-          meeting_efficiency: parseInt(meetingEff),
-          workflow_efficiency: parseInt(workflowEff),
-          tool_effectiveness: parseInt(toolEff),
-          comments: comments.trim() || null,
-        });
-
-      if (error) throw error;
+      await executeWithRetry(
+        async () => {
+          const { error } = await supabase
+            .from('survey_responses')
+            .insert({
+              user_id: user?.id || null,
+              team_id: teamId,
+              link_token: token || null,
+              satisfaction_score: parseInt(satisfaction),
+              wellbeing_score: parseInt(wellbeing),
+              collaboration_quality: parseInt(collaboration),
+              communication_effectiveness: parseInt(communication),
+              information_accessibility: parseInt(infoAccess),
+              meeting_efficiency: parseInt(meetingEff),
+              workflow_efficiency: parseInt(workflowEff),
+              tool_effectiveness: parseInt(toolEff),
+              comments: comments.trim() || null,
+            });
+          
+          if (error) throw error;
+          return {};
+        },
+        (attempt, error) => {
+          console.log(`Survey submission retry attempt ${attempt}:`, error);
+        }
+      );
 
       toast({
         title: t('survey.successSaving'),
@@ -178,9 +192,10 @@ const Survey = () => {
         setComments("");
       }
     } catch (error: any) {
+      console.error('Survey submission error:', error);
       toast({
         title: t('survey.toast.errorTitle'),
-        description: error.message,
+        description: t('survey.toast.genericError'),
         variant: "destructive",
       });
     } finally {
@@ -345,8 +360,13 @@ const Survey = () => {
               </p>
             </div>
 
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? t('survey.submitting') : t('survey.submitButton')}
+            <Button type="submit" className="w-full" disabled={submitting || isRetrying}>
+              {isRetrying 
+                ? t('survey.retrying') 
+                : submitting 
+                  ? t('survey.submitting') 
+                  : t('survey.submitButton')
+              }
             </Button>
           </form>
         </CardContent>

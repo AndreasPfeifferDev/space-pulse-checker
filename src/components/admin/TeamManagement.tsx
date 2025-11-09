@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { useRetryOperation } from "@/hooks/useRetryOperation";
 
 interface Team {
   id: string;
@@ -31,6 +32,7 @@ const TeamManagement = () => {
   const [teamName, setTeamName] = useState("");
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { executeWithRetry } = useRetryOperation();
 
   useEffect(() => {
     loadTeams();
@@ -67,37 +69,42 @@ const TeamManagement = () => {
     }
 
     try {
-      if (editingTeam) {
-        const { error } = await supabase
-          .from('teams')
-          .update({ name: teamName })
-          .eq('id', editingTeam.id);
+      await executeWithRetry(async () => {
+        if (editingTeam) {
+          const { error } = await supabase
+            .from('teams')
+            .update({ name: teamName })
+            .eq('id', editingTeam.id);
 
-        if (error) throw error;
-        toast({
-          title: t('admin.teamManagement.toast.successUpdateTitle'),
-          description: t('admin.teamManagement.toast.successUpdateDescription'),
-        });
-      } else {
-        const { error } = await supabase
-          .from('teams')
-          .insert({ name: teamName });
+          if (error) throw error;
+        } else {
+          const { error } = await supabase
+            .from('teams')
+            .insert({ name: teamName });
 
-        if (error) throw error;
-        toast({
-          title: t('admin.teamManagement.toast.successCreateTitle'),
-          description: t('admin.teamManagement.toast.successCreateDescription'),
-        });
-      }
+          if (error) throw error;
+        }
+        return {};
+      });
+
+      toast({
+        title: editingTeam 
+          ? t('admin.teamManagement.toast.successUpdateTitle')
+          : t('admin.teamManagement.toast.successCreateTitle'),
+        description: editingTeam
+          ? t('admin.teamManagement.toast.successUpdateDescription')
+          : t('admin.teamManagement.toast.successCreateDescription'),
+      });
 
       setDialogOpen(false);
       setTeamName("");
       setEditingTeam(null);
       loadTeams();
     } catch (error: any) {
+      console.error('Team save error:', error);
       toast({
         title: t('admin.teamManagement.toast.errorSaveTitle'),
-        description: t('admin.teamManagement.toast.errorSaveDescription'),
+        description: t('admin.teamManagement.toast.genericError'),
         variant: "destructive",
       });
     }

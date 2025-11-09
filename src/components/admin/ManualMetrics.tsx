@@ -14,6 +14,8 @@ import { CalendarIcon, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
+import { useRetryOperation } from "@/hooks/useRetryOperation";
+import { useQueryClient } from "@tanstack/react-query";
 
 const manualMetricsSchema = z.object({
   tasksCompleted: z.number().int().min(0, { message: "Muss 0 oder größer sein" }).max(10000).optional().nullable(),
@@ -40,6 +42,8 @@ const ManualMetrics = () => {
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { executeWithRetry, isRetrying } = useRetryOperation();
 
   // Performance metrics
   const [tasksCompleted, setTasksCompleted] = useState("");
@@ -120,24 +124,40 @@ const ManualMetrics = () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
 
-      const { error } = await supabase
-        .from('manual_metrics')
-        .insert({
-          team_id: selectedTeamId,
-          sprint_date: format(sprintDate, 'yyyy-MM-dd'),
-          tasks_completed: tasksCompleted ? parseInt(tasksCompleted) : null,
-          story_points_completed: storyPoints ? parseInt(storyPoints) : null,
-          code_quality_score: codeQuality ? parseInt(codeQuality) : null,
-          bugs_fixed: bugsFixed ? parseInt(bugsFixed) : null,
-          commits_count: commits ? parseInt(commits) : null,
-          pull_requests_count: pullRequests ? parseInt(pullRequests) : null,
-          code_reviews_count: codeReviews ? parseInt(codeReviews) : null,
-          deployments_count: deployments ? parseInt(deployments) : null,
-          notes: notes.trim() || null,
-          created_by: user?.id,
-        });
+      await executeWithRetry(
+        async () => {
+          const { error } = await supabase
+            .from('manual_metrics')
+            .insert({
+              team_id: selectedTeamId,
+              sprint_date: format(sprintDate, 'yyyy-MM-dd'),
+              tasks_completed: tasksCompleted ? parseInt(tasksCompleted) : null,
+              story_points_completed: storyPoints ? parseInt(storyPoints) : null,
+              code_quality_score: codeQuality ? parseInt(codeQuality) : null,
+              bugs_fixed: bugsFixed ? parseInt(bugsFixed) : null,
+              commits_count: commits ? parseInt(commits) : null,
+              pull_requests_count: pullRequests ? parseInt(pullRequests) : null,
+              code_reviews_count: codeReviews ? parseInt(codeReviews) : null,
+              deployments_count: deployments ? parseInt(deployments) : null,
+              notes: notes.trim() || null,
+              created_by: user?.id,
+            });
+          
+          if (error) throw error;
+          return {};
+        },
+        (attempt) => {
+          toast({
+            title: t('admin.metricsManagement.toast.retryingTitle'),
+            description: t('admin.metricsManagement.toast.retryingDescription', { attempt }),
+          });
+        }
+      );
 
-      if (error) throw error;
+      // Invalidate queries to refresh dashboard
+      queryClient.invalidateQueries({ queryKey: ['team-space-scores'] });
+      queryClient.invalidateQueries({ queryKey: ['user-space-scores'] });
+      queryClient.invalidateQueries({ queryKey: ['team-score-trend'] });
 
       toast({
         title: t('admin.metricsManagement.toast.successTitle'),
@@ -155,9 +175,10 @@ const ManualMetrics = () => {
       setDeployments("");
       setNotes("");
     } catch (error: any) {
+      console.error('Manual metrics submission error:', error);
       toast({
         title: t('admin.metricsManagement.toast.errorTitle'),
-        description: t('admin.metricsManagement.toast.errorDescription'),
+        description: t('admin.metricsManagement.toast.genericError'),
         variant: "destructive",
       });
     } finally {
@@ -346,9 +367,14 @@ const ManualMetrics = () => {
             </p>
           </div>
 
-          <Button type="submit" disabled={submitting} className="w-full">
+          <Button type="submit" disabled={submitting || isRetrying} className="w-full">
             <Plus className="mr-2 h-4 w-4" />
-            {submitting ? t('admin.metricsManagement.saving') : t('admin.metricsManagement.save')}
+            {isRetrying 
+              ? t('admin.metricsManagement.retrying') 
+              : submitting 
+                ? t('admin.metricsManagement.saving') 
+                : t('admin.metricsManagement.save')
+            }
           </Button>
         </form>
       </CardContent>
