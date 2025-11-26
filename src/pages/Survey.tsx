@@ -12,6 +12,7 @@ import Navigation from "@/components/Navigation";
 import { ArrowLeft } from "lucide-react";
 import { z } from "zod";
 import { useRetryOperation } from "@/hooks/useRetryOperation";
+import { useAuth } from "@/hooks/useAuth";
 
 // Note: Validation messages use hardcoded strings since Zod schema is defined outside component
 // They will be handled in the form validation feedback
@@ -32,11 +33,11 @@ const Survey = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [teamId, setTeamId] = useState<string | null>(null);
   const [teamName, setTeamName] = useState<string>("");
-  const [user, setUser] = useState<any>(null);
   
   const [satisfaction, setSatisfaction] = useState<string>("");
   const [wellbeing, setWellbeing] = useState<string>("");
@@ -49,11 +50,10 @@ const Survey = () => {
   const [comments, setComments] = useState<string>("");
 
   useEffect(() => {
-    const init = async () => {
-      // Check if user is logged in
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
+    // Wait for auth to load
+    if (authLoading) return;
 
+    const init = async () => {
       if (token) {
         // Anonymous survey via link
         const { data: linkData, error } = await supabase
@@ -95,7 +95,7 @@ const Survey = () => {
     };
 
     init();
-  }, [token, navigate, toast]);
+  }, [token, navigate, toast, user, authLoading]);
 
   const { executeWithRetry, isRetrying } = useRetryOperation({
     maxAttempts: 3,
@@ -203,7 +203,7 @@ const Survey = () => {
     }
   };
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-lg">{t('common.loading')}</div>

@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Session, User } from "@supabase/supabase-js";
 
@@ -7,6 +8,27 @@ import { Session, User } from "@supabase/supabase-js";
  * Provides cached session, user, and admin status
  */
 export const useAuth = () => {
+  const queryClient = useQueryClient();
+
+  // Subscribe to auth state changes and invalidate cache
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        console.log('Auth state changed:', event);
+        
+        // Invalidate session cache on any auth change
+        queryClient.invalidateQueries({ queryKey: ['session'] });
+        
+        // If user logged out, also invalidate admin status
+        if (event === 'SIGNED_OUT') {
+          queryClient.invalidateQueries({ queryKey: ['admin-status'] });
+        }
+      }
+    );
+
+    return () => subscription.unsubscribe();
+  }, [queryClient]);
+
   // Get current session
   const { data: session, isLoading: sessionLoading } = useQuery<Session | null>({
     queryKey: ['session'],

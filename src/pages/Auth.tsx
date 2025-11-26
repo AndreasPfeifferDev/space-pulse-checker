@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const Auth = () => {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -85,15 +87,19 @@ const Auth = () => {
 
       if (error) throw error;
 
+      // Invalidate auth cache immediately
+      await queryClient.invalidateQueries({ queryKey: ['session'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-status'] });
+
       toast({
         title: "Password set successfully",
         description: "Your account is now ready. Redirecting to dashboard...",
       });
 
-      // Redirect to dashboard after successful password setup
+      // Small delay to ensure session is fully established
       setTimeout(() => {
         navigate("/");
-      }, 1500);
+      }, 100);
     } catch (error: any) {
       toast({
         title: "Failed to set password",
@@ -117,11 +123,19 @@ const Auth = () => {
 
       if (error) throw error;
 
+      // Invalidate auth cache immediately
+      await queryClient.invalidateQueries({ queryKey: ['session'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-status'] });
+
       toast({
         title: "Erfolgreich angemeldet",
         description: "Willkommen zurück!",
       });
-      navigate("/");
+
+      // Small delay to ensure session is fully established
+      setTimeout(() => {
+        navigate("/");
+      }, 100);
     } catch (error: any) {
       toast({
         title: "Anmeldung fehlgeschlagen",
@@ -166,6 +180,10 @@ const Auth = () => {
       });
 
       if (authError) throw authError;
+
+      // Invalidate auth cache
+      await queryClient.invalidateQueries({ queryKey: ['session'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-status'] });
 
       // Apply join code if provided
       if (joinCode && authData.user) {
