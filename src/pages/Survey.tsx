@@ -54,6 +54,8 @@ const Survey = () => {
     if (authLoading) return;
 
     const init = async () => {
+      console.log('Survey init - user:', user?.id, 'authLoading:', authLoading);
+
       if (token) {
         // Anonymous survey via link
         const { data: linkData, error } = await supabase
@@ -75,18 +77,57 @@ const Survey = () => {
         setTeamId(linkData.team_id);
         setTeamName((linkData.teams as any)?.name || "");
       } else if (user) {
-        // Authenticated user survey
-        const { data: profile } = await supabase
+        // Authenticated user survey - ensure we have fresh session
+        console.log('Fetching profile for user:', user.id);
+        
+        // Get fresh session to ensure RLS has latest auth state
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session?.user) {
+          console.warn('No session found, redirecting to auth');
+          navigate("/auth");
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('team_id, teams(name)')
-          .eq('id', user.id)
+          .eq('id', session.user.id)
           .maybeSingle();
 
-        if (profile?.team_id) {
+        console.log('Profile query result:', { profile, error: profileError });
+
+        if (profileError) {
+          console.error('Profile query failed:', profileError);
+          
+          // If RLS error (PGRST301) or no profile, retry after delay
+          if (profileError.code === 'PGRST301' || !profile) {
+            console.log('Retrying profile query after delay...');
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const { data: retryProfile, error: retryError } = await supabase
+              .from('profiles')
+              .select('team_id, teams(name)')
+              .eq('id', session.user.id)
+              .maybeSingle();
+            
+            console.log('Retry result:', { retryProfile, retryError });
+            
+            if (retryProfile?.team_id) {
+              setTeamId(retryProfile.team_id);
+              setTeamName((retryProfile.teams as any)?.name || "");
+            } else {
+              console.error('Profile still not found after retry');
+            }
+          }
+        } else if (profile?.team_id) {
           setTeamId(profile.team_id);
           setTeamName((profile.teams as any)?.name || "");
+        } else {
+          console.warn('Profile found but no team_id:', profile);
         }
       } else {
+        console.log('No user or token, redirecting to auth');
         navigate("/auth");
         return;
       }
@@ -95,7 +136,7 @@ const Survey = () => {
     };
 
     init();
-  }, [token, navigate, toast, user, authLoading]);
+  }, [token, navigate, toast, user, authLoading, t]);
 
   const { executeWithRetry, isRetrying } = useRetryOperation({
     maxAttempts: 3,
