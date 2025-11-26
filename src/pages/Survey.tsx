@@ -77,54 +77,56 @@ const Survey = () => {
         setTeamId(linkData.team_id);
         setTeamName((linkData.teams as any)?.name || "");
       } else if (user) {
-        // Authenticated user survey - ensure we have fresh session
-        console.log('Fetching profile for user:', user.id);
-        
-        // Get fresh session to ensure RLS has latest auth state
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        if (!session?.user) {
-          console.warn('No session found, redirecting to auth');
+        // Authenticated user survey - mirror dashboard logic
+        console.log('Survey: fetching profile for user via getUser:', user.id);
+
+        const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
+
+        if (authError) {
+          console.error('Survey: getUser error:', authError);
+        }
+
+        if (!authUser) {
+          console.warn('Survey: no auth user found, redirecting to auth');
           navigate("/auth");
           return;
         }
 
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('team_id, teams(name)')
-          .eq('id', session.user.id)
+          .select('team_id, teams!fk_profiles_team(name)')
+          .eq('id', authUser.id)
           .maybeSingle();
 
-        console.log('Profile query result:', { profile, error: profileError });
+        console.log('Survey: profile query result:', { profile, error: profileError });
 
         if (profileError) {
-          console.error('Profile query failed:', profileError);
-          
+          console.error('Survey: profile query failed:', profileError);
           // If RLS error (PGRST301) or no profile, retry after delay
           if (profileError.code === 'PGRST301' || !profile) {
-            console.log('Retrying profile query after delay...');
+            console.log('Survey: retrying profile query after delay...');
             await new Promise(resolve => setTimeout(resolve, 500));
-            
+
             const { data: retryProfile, error: retryError } = await supabase
               .from('profiles')
-              .select('team_id, teams(name)')
-              .eq('id', session.user.id)
+              .select('team_id, teams!fk_profiles_team(name)')
+              .eq('id', authUser.id)
               .maybeSingle();
-            
-            console.log('Retry result:', { retryProfile, retryError });
-            
+
+            console.log('Survey: retry result:', { retryProfile, retryError });
+
             if (retryProfile?.team_id) {
               setTeamId(retryProfile.team_id);
               setTeamName((retryProfile.teams as any)?.name || "");
             } else {
-              console.error('Profile still not found after retry');
+              console.error('Survey: profile still not found after retry');
             }
           }
         } else if (profile?.team_id) {
           setTeamId(profile.team_id);
           setTeamName((profile.teams as any)?.name || "");
         } else {
-          console.warn('Profile found but no team_id:', profile);
+          console.warn('Survey: profile found but no team_id:', profile);
         }
       } else {
         console.log('No user or token, redirecting to auth');
